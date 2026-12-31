@@ -1,0 +1,17 @@
+node_modules/
+.tools/
+__pycache__/
+*.pyc
+*.log
+*.rbxl.lock
+server/test/.tmp-*/
+
+# hasil bangun tiap game; hantu bawaan templates/lorong/generated tetap ikut
+projects/*/build/
+projects/*/generated/
+
+# rekaman mentah dan bingkai film
+projects/*/trailer/mentah/
+projects/*/film/bingkai/
+*.mp4
+*.wav

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "roblox-mcp": {
+      "command": "node",
+      "args": ["server/src/index.ts"]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "RobloxMcp",
+  "tree": {
+    "$path": "src",
+    "Geometry": { "$path": "../engine/geometry" },
+    "Lib": { "$path": "../engine/lib" }
+  }
+}

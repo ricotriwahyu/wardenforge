@@ -1,0 +1,52 @@
+--!strict
+-- Nama Enum.Material yang sah untuk part. Salah ketik ditolak sebelum sampai Rojo.
+local NAMES = {
+	"Plastic",
+	"SmoothPlastic",
+	"Neon",
+	"Wood",
+	"WoodPlanks",
+	"Marble",
+	"Slate",
+	"Concrete",
+	"Granite",
+	"Brick",
+	"Pebble",
+	"Cobblestone",
+	"CorrodedMetal",
+	"DiamondPlate",
+	"Foil",
+	"Metal",
+	"Grass",
+	"Sand",
+	"Fabric",
+	"Ice",
+	"Glass",
+	"ForceField",
+	"Asphalt",
+	"Basalt",
+	"CrackedLava",
+	"Glacier",
+	"Ground",
+	"LeafyGrass",
+	"Limestone",
+	"Mud",
+	"Pavement",
+	"Rock",
+	"Salt",
+	"Sandstone",
+	"Snow",
+	"Cardboard",
+	"Carpet",
+	"CeramicTiles",
+	"ClayRoofTiles",
+	"Leather",
+	"Plaster",
+	"RoofShingles",
+	"Rubber",
+}
+local Materials: { [string]: boolean } = {}
+for _, name in NAMES do
+	Materials[name] = true
+end
+return { set = Materials, names = NAMES }

@@ -1,0 +1,6 @@
+{
+  "name": "Map Baru",
+  "seed": 1,
+  "spawn": [0, 0],
+  "ground": { "rect": [-60, -60, 60, 60], "color": "#4a5a3a", "material": "Grass" }
+}

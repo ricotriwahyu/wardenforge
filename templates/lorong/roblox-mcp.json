@@ -1,0 +1,1 @@
+{ "name": "lorong", "map": "maps/map.json", "tests": "tests/run", "kit": ["horror-ai", "scare-director", "sfx-vfx", "level-puzzle", "multiplayer-server", "mobile-performance", "playtest-debug", "cinematic-trailer", "blender", "jumpscare"] }

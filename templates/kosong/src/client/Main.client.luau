@@ -1,0 +1,2 @@
+--!strict
+-- Titik masuk klien: suara, cahaya, dan UI. Tidak ada aturan main di sini.

@@ -1,0 +1,399 @@
+{
+  "name": "Lorong Uji",
+  "seed": 3,
+  "spawn": [-26, 0],
+  "ground": {
+    "rect": [-110, -50, 80, 50],
+    "color": "#2f2d26",
+    "material": "Ground"
+  },
+  "roads": [
+    {
+      "rect": [-100, -5, -32, 5],
+      "surface": "paving"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "uji",
+      "at": [0, 0],
+      "height": 11,
+      "thickness": 1,
+      "wall": {
+        "color": "#6d7065",
+        "material": "Plaster",
+        "band": {
+          "color": "#33443c",
+          "height": 3.4
+        }
+      },
+      "floor": {
+        "color": "#4a4740",
+        "material": "CeramicTiles"
+      },
+      "ceiling": {
+        "color": "#45453f",
+        "material": "Plaster"
+      },
+      "rooms": [
+        {
+          "name": "lorong",
+          "rect": [-30, -4, 30, 4],
+          "light": {
+            "color": "#c3ced2",
+            "range": 20,
+            "brightness": 0.75,
+            "flicker": true,
+            "count": 4
+          }
+        },
+        {
+          "name": "gudang",
+          "rect": [-20, -19, -4, -5],
+          "light": {
+            "color": "#d8c8a0",
+            "range": 20,
+            "brightness": 0.5
+          }
+        },
+        {
+          "name": "kelas",
+          "rect": [4, 5, 20, 21],
+          "light": {
+            "color": "#cfdcc4",
+            "range": 22,
+            "brightness": 0.6,
+            "flicker": true
+          }
+        },
+        {
+          "name": "aula",
+          "rect": [31, -12, 51, 12],
+          "light": {
+            "color": "#b9c6d6",
+            "range": 28,
+            "brightness": 0.6,
+            "count": 2
+          }
+        },
+        {
+          "name": "serambi",
+          "rect": [52, -12, 58, -4],
+          "light": {
+            "color": "#ffcf8a",
+            "range": 18,
+            "brightness": 1
+          }
+        }
+      ],
+      "doors": [
+        {
+          "at": [-30.5, 0],
+          "along": "z",
+          "width": 4,
+          "height": 7.5
+        },
+        {
+          "at": [-12, -4.5],
+          "along": "x",
+          "width": 4,
+          "height": 7.5
+        },
+        {
+          "at": [12, 4.5],
+          "along": "x",
+          "width": 4,
+          "height": 7.5
+        },
+        {
+          "at": [30.5, 0],
+          "along": "z",
+          "width": 4,
+          "height": 7.5
+        },
+        {
+          "at": [51.5, -8],
+          "along": "z",
+          "width": 4,
+          "height": 7.5
+        }
+      ],
+      "windows": [
+        {
+          "at": [-22, 4.5],
+          "along": "x",
+          "width": 5,
+          "height": 3.5,
+          "bottom": 3.6
+        },
+        {
+          "at": [-6, 4.5],
+          "along": "x",
+          "width": 5,
+          "height": 3.5,
+          "bottom": 3.6
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    {
+      "at": [-39, -7.5],
+      "facing": "S",
+      "flicker": true,
+      "shadow": true
+    },
+    {
+      "at": [-60, 7.5],
+      "facing": "N"
+    },
+    {
+      "at": [-82, -7.5],
+      "facing": "S"
+    }
+  ],
+  "pieces": [
+    {
+      "type": "cupboard",
+      "at": [-12, -19],
+      "facing": "S",
+      "tags": [
+        "TempatSembunyi"
+      ],
+      "attributes": {
+        "TempatId": "lemariGudang"
+      }
+    },
+    {
+      "type": "cupboard",
+      "at": [20, 13],
+      "facing": "W",
+      "tags": [
+        "TempatSembunyi"
+      ],
+      "attributes": {
+        "TempatId": "lemariKelas"
+      }
+    },
+    {
+      "type": "cupboard",
+      "at": [22, 4],
+      "facing": "N",
+      "tags": [
+        "TempatSembunyi"
+      ],
+      "attributes": {
+        "TempatId": "lemariLorong"
+      }
+    },
+    {
+      "type": "table",
+      "at": [-17, -16],
+      "facing": "S"
+    },
+    {
+      "type": "table",
+      "at": [8, 18],
+      "facing": "S"
+    },
+    {
+      "type": "school_desk",
+      "at": [8.5, 12.5],
+      "facing": "S",
+      "grid": {
+        "count": [2, 2],
+        "step": [4, 4]
+      }
+    },
+    {
+      "type": "bench",
+      "at": [-20, 3.2],
+      "facing": "N",
+      "width": 6
+    }
+  ],
+  "parts": [
+    {
+      "name": "DaunPintu",
+      "position": [-30.5, 4.05, 0],
+      "size": [0.3, 7.5, 4],
+      "color": "#3d3127",
+      "material": "Wood",
+      "canCollide": false,
+      "tags": [
+        "Pintu"
+      ],
+      "attributes": {
+        "PintuId": "depan"
+      }
+    },
+    {
+      "name": "DaunPintu",
+      "position": [-12, 4.05, -4.5],
+      "size": [4, 7.5, 0.3],
+      "color": "#3d3127",
+      "material": "Wood",
+      "canCollide": false,
+      "tags": [
+        "Pintu"
+      ],
+      "attributes": {
+        "PintuId": "gudang"
+      }
+    },
+    {
+      "name": "DaunPintu",
+      "position": [12, 4.05, 4.5],
+      "size": [4, 7.5, 0.3],
+      "color": "#3d3127",
+      "material": "Wood",
+      "canCollide": false,
+      "tags": [
+        "Pintu"
+      ],
+      "attributes": {
+        "PintuId": "kelas"
+      }
+    },
+    {
+      "name": "DaunPintu",
+      "position": [30.5, 4.05, 0],
+      "size": [0.3, 7.5, 4],
+      "color": "#3d3127",
+      "material": "Wood",
+      "canCollide": false,
+      "tags": [
+        "Pintu"
+      ],
+      "attributes": {
+        "PintuId": "aula"
+      }
+    },
+    {
+      "name": "DaunPintu",
+      "position": [51.5, 4.05, -8],
+      "size": [0.3, 7.5, 4],
+      "color": "#3d3127",
+      "material": "Wood",
+      "canCollide": false,
+      "tags": [
+        "Pintu"
+      ],
+      "attributes": {
+        "PintuId": "serambi"
+      }
+    },
+    {
+      "name": "AnakTangga",
+      "position": [36.8, 0.7, 7],
+      "size": [1.2, 0.8, 4],
+      "color": "#5a5a55",
+      "material": "Concrete"
+    },
+    {
+      "name": "AnakTangga",
+      "position": [38.0, 1.1, 7],
+      "size": [1.2, 1.6, 4],
+      "color": "#5a5a55",
+      "material": "Concrete"
+    },
+    {
+      "name": "AnakTangga",
+      "position": [39.199999999999996, 1.5, 7],
+      "size": [1.2, 2.4, 4],
+      "color": "#5a5a55",
+      "material": "Concrete"
+    },
+    {
+      "name": "AnakTangga",
+      "position": [40.4, 1.9, 7],
+      "size": [1.2, 3.2, 4],
+      "color": "#5a5a55",
+      "material": "Concrete"
+    },
+    {
+      "name": "Panggung",
+      "position": [46, 2.3, 8],
+      "size": [10, 4, 8],
+      "color": "#4b4339",
+      "material": "WoodPlanks"
+    },
+    {
+      "name": "Dudukan",
+      "position": [47, 4.9, 10],
+      "size": [1, 1.2, 1],
+      "color": "#3f3a33",
+      "material": "Wood"
+    },
+    {
+      "name": "KunciSerambi",
+      "position": [47, 5.55, 10],
+      "size": [0.6, 0.1, 0.25],
+      "color": "#d9a93c",
+      "material": "Metal",
+      "canCollide": false,
+      "tags": [
+        "Benda"
+      ],
+      "attributes": {
+        "BendaId": "KunciSerambi"
+      }
+    },
+    {
+      "name": "KunciAula",
+      "position": [8, 3.2, 18],
+      "size": [0.6, 0.1, 0.25],
+      "color": "#d9a93c",
+      "material": "Metal",
+      "canCollide": false,
+      "tags": [
+        "Benda"
+      ],
+      "attributes": {
+        "BendaId": "KunciAula"
+      }
+    },
+    {
+      "name": "Foto",
+      "position": [-17, 3.18, -16],
+      "size": [0.7, 0.06, 0.5],
+      "color": "#cfc3a4",
+      "material": "SmoothPlastic",
+      "canCollide": false,
+      "tags": [
+        "Benda"
+      ],
+      "attributes": {
+        "BendaId": "Foto"
+      }
+    },
+    {
+      "name": "ZonaCheckpoint",
+      "position": [33.5, 3.3, 0],
+      "size": [1, 6, 4],
+      "transparency": 1,
+      "canCollide": false,
+      "castShadow": false,
+      "tags": [
+        "Checkpoint"
+      ],
+      "attributes": {
+        "CheckpointId": "aula"
+      }
+    },
+    {
+      "name": "ZonaKeluar",
+      "position": [56, 3.3, -8],
+      "size": [2, 6, 5],
+      "transparency": 1,
+      "canCollide": false,
+      "castShadow": false,
+      "tags": [
+        "JalanKeluar"
+      ],
+      "attributes": {
+        "Ruang": "serambi"
+      }
+    }
+  ]
+}

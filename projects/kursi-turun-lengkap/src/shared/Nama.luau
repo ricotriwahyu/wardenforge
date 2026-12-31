@@ -1,0 +1,28 @@
+--!strict
+-- Paling panjang tujuh huruf, supaya tetap besar di sel denah.
+return {
+	"Dimas",
+	"Sari",
+	"Bayu",
+	"Ratna",
+	"Wahyu",
+	"Lestari",
+	"Agus",
+	"Dewi",
+	"Joko",
+	"Ningsih",
+	"Hendra",
+	"Yuni",
+	"Rudi",
+	"Kartika",
+	"Slamet",
+	"Wulan",
+	"Eko",
+	"Tuti",
+	"Anwar",
+	"Mega",
+	"Bagus",
+	"Indah",
+	"Surya",
+	"Fitri",
+}

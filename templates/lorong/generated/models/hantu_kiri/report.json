@@ -1,0 +1,18 @@
+{
+ "triangles": 2338,
+ "vertices": 1183,
+ "low": [
+  -1.2878,
+  0.3138,
+  -0.6345
+ ],
+ "high": [
+  -0.2947,
+  4.67,
+  0.3605
+ ],
+ "uvUsed": 0.43,
+ "degenerate": 0,
+ "problems": [],
+ "texture": 512
+}

@@ -1,0 +1,11 @@
+{
+  "tools": [
+    { "name": "rojo", "version": "7.8.1", "exe": "rojo.exe", "url": "https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-windows-x86_64.zip", "sha256": "24e97b03021afe7a24f32823098bb32b050f79b861d2eeb7247c1e491f146ee4" },
+    { "name": "lune", "version": "0.11.2", "exe": "lune.exe", "url": "https://github.com/lune-org/lune/releases/download/v0.11.2/lune-0.11.2-windows-x86_64.zip", "sha256": "6d57c0becb358e5865abc60a5b8c442f4a48e3882439c6e7c39f24216b623790" },
+    { "name": "stylua", "version": "2.7.0", "exe": "stylua.exe", "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-windows-x86_64.zip", "sha256": "137708771affeb81cafae6f16fdc34c8c180a9948f7fb1782379bc46edc43c50" },
+    { "name": "selene", "version": "0.33.0", "exe": "selene.exe", "url": "https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-windows.zip", "sha256": "6f8f04a0958bc2a68ba7c2498db38395f31621c871d9a39a34d3d864e6b12795" },
+    { "name": "luau-lsp", "version": "1.71.0", "exe": "luau-lsp.exe", "url": "https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-win64.zip", "sha256": "161e790671463b39b2f5060df1846c2e7cb1caa62bb579d0e49c695045cf1693" }
+  ],
+  "blender": { "version": "5.2.6", "url": "https://download.blender.org/release/Blender5.2/blender-5.2.6-windows-x64.zip", "sha256": "005457c5228eb777adadc3587a8d8eef864cac730b92001f6cffd1918c1f033e" },
+  "blenderMcp": { "package": "mcp-for-blender==2.7.0", "resolvedBefore": "2026-12-22" }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "roblox-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server for building Roblox games: Rojo sync, audited maps, asset import, live Studio fixes, and quality gates.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/src/index.ts",
+    "typecheck": "tsc -p server",
+    "test": "node --test \"server/test/*.test.ts\"",
+    "test:live": "node server/test/live.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}
