@@ -13,6 +13,49 @@ skrip jahat di model gratis, tipe, dan tes.
 Dipakai berdampingan dengan Roblox Studio MCP resmi. Yang resmi untuk playtest, tangkapan layar, dan membuat aset;
 yang ini untuk membangun dengan rapi dan menolak hasil yang cacat.
 
+## Sebelum dan sesudah
+
+Semua gambar adalah tangkapan layar asli dari Roblox Studio, dari game sekolah horor yang sama.
+
+### 1. Versi pertama, lalu dengan skill di repo ini
+
+| Sebelum | Sesudah |
+|---|---|
+| ![classroom-before](docs/before-after/classroom-before.jpg) | ![classroom-after](docs/before-after/classroom-after.jpg) |
+| ![corridor-before](docs/before-after/corridor-before.jpg) | ![corridor-after](docs/before-after/corridor-after.jpg) |
+| ![yard-before](docs/before-after/yard-before.jpg) | ![yard-after](docs/before-after/yard-after.jpg) |
+
+Skill yang dipakai, terutama: `blender`, `set-dressing`, `weather-fog`, `lights-and-radio`, `old-camera`, `held-objects-ui`.
+Ini kemajuan selama banyak putaran dengan masukan manusia, bukan uji terkontrol, dan sudut kameranya tidak sama persis.
+
+### 2. Skill `blender`: ruangan sama, kamera sama
+
+| Part Roblox | Model Blender |
+|---|---|
+| ![desks-parts](docs/before-after/desks-parts.jpg) | ![desks-blender](docs/before-after/desks-blender.jpg) |
+| ![locker-parts](docs/before-after/locker-parts.jpg) | ![locker-blender](docs/before-after/locker-blender.jpg) |
+
+### 3. Uji A/B: apakah skill memang membantu?
+
+Dua agen AI mendapat tugas dan titik awal yang sama. Satu diberi skill, satu tidak.
+
+| Tanpa skill | Dengan skill |
+|---|---|
+| ![ab-classroom-without](docs/before-after/ab-classroom-without.jpg) | ![ab-classroom-with](docs/before-after/ab-classroom-with.jpg) |
+| ![ab-corridor-without](docs/before-after/ab-corridor-without.jpg) | ![ab-corridor-with](docs/before-after/ab-corridor-with.jpg) |
+
+| | Tanpa skill | Dengan skill |
+|---|---|---|
+| Nilai dua juri buta (dari 20) | 10 dan 12 | **14 dan 14** |
+| Kesalahan penempatan menurut audit | 6 | **0** |
+| Waktu frame di koridor | 16,7 ms | 16,7 ms |
+| Jumlah part saat main | 1.947 | 2.294 |
+
+Yang perlu diingat:
+- Skill yang diuji di sini `make-it-matter`, skill terpisah berlisensi MIT yang **tidak ikut** di repo ini.
+- Hanya satu percobaan per versi, jadi selisih kecil bisa kebetulan. Kedua jurinya model AI yang tidak tahu versi mana yang mana.
+- Keunggulannya di isi ruangan dan teks yang terbaca. Material dan bentuk seri, dan menurut kedua juri hasilnya belum setara game rilis.
+
 ## Pasang
 Butuh Windows, Node.js 24+, dan Roblox Studio.
 

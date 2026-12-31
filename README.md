@@ -23,6 +23,50 @@ one to build cleanly and to reject flawed results.
 | **Blender pipeline** | models written as Python, textures baked, previewed in Studio without uploading |
 | **Safety rules** | nothing is uploaded to Roblox unless the owner has seen and approved each asset |
 
+## Before and after
+
+All pictures are real Roblox Studio screenshots of the same horror school game.
+
+### 1. First version, then with the skills in this repo
+
+| Before | After |
+|---|---|
+| ![classroom-before](docs/before-after/classroom-before.jpg) | ![classroom-after](docs/before-after/classroom-after.jpg) |
+| ![corridor-before](docs/before-after/corridor-before.jpg) | ![corridor-after](docs/before-after/corridor-after.jpg) |
+| ![yard-before](docs/before-after/yard-before.jpg) | ![yard-after](docs/before-after/yard-after.jpg) |
+
+Skills used, mainly: `blender`, `set-dressing`, `weather-fog`, `lights-and-radio`, `old-camera`, `held-objects-ui`.
+This is progress over many rounds with human feedback, not a controlled test, and the camera angles differ.
+
+### 2. The `blender` skill: same room, same camera
+
+| Roblox parts | Blender models |
+|---|---|
+| ![desks-parts](docs/before-after/desks-parts.jpg) | ![desks-blender](docs/before-after/desks-blender.jpg) |
+| ![locker-parts](docs/before-after/locker-parts.jpg) | ![locker-blender](docs/before-after/locker-blender.jpg) |
+
+### 3. A/B test: does a skill really help?
+
+Two AI agents got the same task and the same starting point. One had a skill, the other did not.
+
+| Without skill | With skill |
+|---|---|
+| ![ab-classroom-without](docs/before-after/ab-classroom-without.jpg) | ![ab-classroom-with](docs/before-after/ab-classroom-with.jpg) |
+| ![ab-corridor-without](docs/before-after/ab-corridor-without.jpg) | ![ab-corridor-with](docs/before-after/ab-corridor-with.jpg) |
+
+| | Without skill | With skill |
+|---|---|---|
+| Score from two blind judges (out of 20) | 10 and 12 | **14 and 14** |
+| Placement errors found by the audit | 6 | **0** |
+| Frame time in the corridor | 16.7 ms | 16.7 ms |
+| Parts while playing | 1,947 | 2,294 |
+
+Read this with care:
+- The skill tested here was `make-it-matter`, a separate MIT-licensed skill that is **not included** in this repo.
+- One run per version, so small differences can be luck. Both judges were AI models that did not know which version was which.
+- The gain was in room detail and readable text. Materials and shapes were a tie, and both judges said neither version was at the
+  level of a released game yet.
+
 ## Install
 
 You need Windows, Node.js 24 or newer, and Roblox Studio.
