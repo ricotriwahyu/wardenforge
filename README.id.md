@@ -4,7 +4,7 @@
 
 **Bikin game Roblox lewat obrolan, dan yang cacat ditolak sebelum masuk Studio.**
 
-Server MCP, plugin Studio, dan 40 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
+Server MCP, plugin Studio, dan 41 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
 dan **diperiksa sebelum masuk Studio**: z-fighting, celah, part melayang, ruangan buntu, tulisan keluar papan,
 skrip jahat di model gratis, tipe, dan tes.
 
@@ -52,7 +52,8 @@ Dua agen AI mendapat tugas dan titik awal yang sama. Satu diberi skill, satu tid
 | Jumlah part saat main | 1.947 | 2.294 |
 
 Yang perlu diingat:
-- Skill yang diuji di sini `make-it-matter`, skill terpisah berlisensi MIT yang **tidak ikut** di repo ini.
+- Skill yang diuji di sini [`make-it-matter`](skills/make-it-matter/SKILL.md), ada di repo ini. Lisensinya MIT dan isinya menyadur beberapa
+  panduan sumber terbuka, dengan kredit di [`SUMBER.md`](skills/make-it-matter/SUMBER.md).
 - Hanya satu percobaan per versi, jadi selisih kecil bisa kebetulan. Kedua jurinya model AI yang tidak tahu versi mana yang mana.
 - Keunggulannya di isi ruangan dan teks yang terbaca. Material dan bentuk seri, dan menurut kedua juri hasilnya belum setara game rilis.
 
@@ -74,7 +75,7 @@ Lalu minta: *"pasang plugin Studio"*. Mulai ulang Studio, dan izinkan akses ke `
 
 ## Pakai
 Tinggal minta, misalnya: *"buat game horor di rumah sakit tua, pakai panduan make-game"*. Panduan juga tersedia sebagai
-prompt. Yang umum: `make-game`, `build-map`, `write-code`, `horror`, `judge`, `blender`.
+prompt. Yang umum: `make-game`, `build-map`, `write-code`, `horror`, `judge`, `make-it-matter`, `blender`.
 
 Skill horor. Masing-masing berisi panduan, kode yang sudah dites (`kit_add` menyalinnya ke proyek), dan checklist uji:
 

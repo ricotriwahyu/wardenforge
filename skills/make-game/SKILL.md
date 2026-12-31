@@ -72,4 +72,4 @@ Pakai Roblox Studio MCP: mulai playtest, baca konsol, ambil tangkapan layar seti
 Selesai kalau satu ronde berjalan dari awal sampai akhir tanpa error di konsol.
 
 ## 7. Nilai dan perbaiki
-Ikuti `judge`. Ulangi sampai tidak ada penghalang.
+Ikuti `judge`, lalu `make-it-matter`. Ulangi sampai tidak ada penghalang.

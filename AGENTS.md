@@ -1,6 +1,6 @@
 # Panduan untuk agen AI
 
-Alat untuk membuat game Roblox dari prompt: server MCP `roblox-mcp`, plugin Studio, dan 40 panduan (skill). Game disimpan sebagai berkas di
+Alat untuk membuat game Roblox dari prompt: server MCP `roblox-mcp`, plugin Studio, dan 41 panduan (skill). Game disimpan sebagai berkas di
 `projects/<nama>`, disinkronkan ke Studio dengan Rojo, dan diaudit SEBELUM masuk Studio. Balas dalam bahasa yang dipakai
 pemiliknya, singkat, tanpa istilah yang tidak dijelaskan. Panduan manusianya `MULAI-DI-SINI.md`.
 
@@ -56,7 +56,7 @@ Roblox cepat basi: sebelum memakai API mesin, baca skill dan praktik terbaik dar
 ## Memilih skill
 1. Selalu mulai dari `guide` dengan topik `make-game`: isinya urutan kerja dan tabel semua skill. Tanpa MCP, baca `skills/make-game/SKILL.md`.
 2. Baca hanya skill yang dibutuhkan tahap itu, tepat sebelum mengerjakannya. Baca panduannya dulu, baru `kit_add`.
-3. Semua genre: `build-map`, `write-code`, `judge`, `multiplayer-server`, `mobile-performance`, `playtest-debug`, `playtest-bot`, `first-minutes`,
+3. Semua genre: `build-map`, `write-code`, `judge`, `make-it-matter`, `multiplayer-server`, `mobile-performance`, `playtest-debug`, `playtest-bot`, `first-minutes`,
    `safe-upload`.
 4. Khusus horor: `horror`, `horror-ai`, `scare-director`, `jumpscare`, `ghost-animation`, `hide-and-breath`, `memory-puzzle`, `old-camera`,
    `easter-eggs`, `idle-ending`, `trailer-fx`. Jangan menularkan gaya horornya ke genre lain.

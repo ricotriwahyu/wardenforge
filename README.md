@@ -4,7 +4,7 @@
 
 **Build Roblox games by talking to an AI, and catch the broken parts before they reach Studio.**
 
-An MCP server, a Roblox Studio plugin, and 40 step-by-step skills for AI assistants such as Claude Code. Your game lives as
+An MCP server, a Roblox Studio plugin, and 41 step-by-step skills for AI assistants such as Claude Code. Your game lives as
 files, syncs to Studio through Rojo, and passes a quality gate first: z-fighting, gaps, floating parts, sealed rooms, text
 that spills off a sign, suspicious scripts in free models, types, and tests.
 
@@ -18,7 +18,7 @@ one to build cleanly and to reject flawed results.
 | | |
 |---|---|
 | **25 tools** | create projects, build and audit maps, import and clean assets, sync, fix parts live in Studio, measure text, report quality |
-| **40 skills** | working guides from first idea to trailer, many with tested code you can copy in |
+| **41 skills** | working guides from first idea to trailer, many with tested code you can copy in |
 | **4 template folders** | `kosong` (empty, any genre), `horor` (a full sample game), `lorong` (one corridor with every horror system), `_common` (shared settings) |
 | **Blender pipeline** | models written as Python, textures baked, previewed in Studio without uploading |
 | **Safety rules** | nothing is uploaded to Roblox unless the owner has seen and approved each asset |
@@ -62,7 +62,8 @@ Two AI agents got the same task and the same starting point. One had a skill, th
 | Parts while playing | 1,947 | 2,294 |
 
 Read this with care:
-- The skill tested here was `make-it-matter`, a separate MIT-licensed skill that is **not included** in this repo.
+- The skill tested here is [`make-it-matter`](skills/make-it-matter/SKILL.md), included in this repo. It is MIT-licensed and adapts several
+  open-source guides, credited in [`SUMBER.md`](skills/make-it-matter/SUMBER.md).
 - One run per version, so small differences can be luck. Both judges were AI models that did not know which version was which.
 - The gain was in room detail and readable text. Materials and shapes were a tie, and both judges said neither version was at the
   level of a released game yet.
@@ -101,7 +102,7 @@ AI agents should start with [`AGENTS.md`](AGENTS.md). People new to this can rea
 
 | Area | Skills |
 |---|---|
-| Any genre | `make-game`, `build-map`, `write-code`, `judge`, `multiplayer-server`, `mobile-performance`, `playtest-debug`, `playtest-bot`, `level-puzzle`, `party-lobby`, `robux-shop`, `achievements`, `two-languages`, `safe-upload` |
+| Any genre | `make-game`, `build-map`, `write-code`, `judge`, `make-it-matter`, `multiplayer-server`, `mobile-performance`, `playtest-debug`, `playtest-bot`, `level-puzzle`, `party-lobby`, `robux-shop`, `achievements`, `two-languages`, `safe-upload` |
 | Look and sound | `blender`, `set-dressing`, `weather-fog`, `sfx-vfx`, `held-objects-ui`, `graphics-settings` |
 | Horror | `horror`, `horror-ai`, `scare-director`, `jumpscare`, `ghost-animation`, `hide-and-breath`, `memory-puzzle`, `old-camera` |
 | Trailers | `cinematic-trailer`, `blender-film`, `trailer-fx`, `voice-dubbing` |

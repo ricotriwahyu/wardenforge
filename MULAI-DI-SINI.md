@@ -72,7 +72,7 @@ orang, dan suasananya. Tambahkan "pakai panduan make-game" dan "template kosong"
 
 ## 5. Panduan mana untuk genre apa
 
-Ada 40 panduan di `skills/`.
+Ada 41 panduan di `skills/`.
 
 **Dipakai di semua genre:** `make-game`, `build-map`, `write-code`, `judge`, `multiplayer-server`, `mobile-performance`,
 `playtest-debug`, `playtest-bot`, `studio-capture`, `two-languages`, `graphics-settings`, `first-minutes`, `safe-upload`, `blender`,
