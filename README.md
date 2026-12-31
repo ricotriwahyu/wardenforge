@@ -1,10 +1,12 @@
-# roblox-mcp
+![WardenForge: forge your Roblox game with AI, the warden rejects the flaws](docs/banner.jpg)
+
+# WardenForge
 
 **English** · [Bahasa Indonesia](README.id.md)
 
 **Build Roblox games by talking to an AI, and catch the broken parts before they reach Studio.**
 
-An MCP server, a Roblox Studio plugin, and 41 step-by-step skills for AI assistants such as Claude Code. Your game lives as
+WardenForge is an MCP server, a Roblox Studio plugin, and 41 step-by-step skills for AI assistants such as Claude Code. Your game lives as
 files, syncs to Studio through Rojo, and passes a quality gate first: z-fighting, gaps, floating parts, sealed rooms, text
 that spills off a sign, suspicious scripts in free models, types, and tests.
 
@@ -84,6 +86,8 @@ Open this folder in Claude Code. The server is already registered in `.mcp.json`
 ```powershell
 claude mcp add roblox-mcp -- node <this-folder>\server\src\index.ts
 ```
+
+Inside your tools the server and plugin are called `roblox-mcp`. That is the technical ID of WardenForge.
 
 Then ask: *"install the Studio plugin"*, and restart Studio.
 

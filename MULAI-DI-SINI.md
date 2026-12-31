@@ -12,7 +12,7 @@ Butuh Windows, Roblox Studio, dan internet.
 
 1. Pasang **Node.js 24 atau lebih baru** dari https://nodejs.org.
 2. Pasang **Claude Code** dan masuk ke akunmu.
-3. Taruh folder ini di tempat tetap, misalnya `D:\roblox-mcp`. Jangan dijalankan dari dalam zip.
+3. Taruh folder ini di tempat tetap, misalnya `D:\wardenforge`. Jangan dijalankan dari dalam zip.
 4. Buka PowerShell di folder ini, lalu:
 
 ```powershell

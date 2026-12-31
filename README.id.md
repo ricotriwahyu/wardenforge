@@ -1,10 +1,12 @@
-# roblox-mcp
+![WardenForge: forge your Roblox game with AI, the warden rejects the flaws](docs/banner.jpg)
+
+# WardenForge
 
 [English](README.md) · **Bahasa Indonesia**
 
 **Bikin game Roblox lewat obrolan, dan yang cacat ditolak sebelum masuk Studio.**
 
-Server MCP, plugin Studio, dan 41 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
+WardenForge berisi server MCP, plugin Studio, dan 41 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
 dan **diperiksa sebelum masuk Studio**: z-fighting, celah, part melayang, ruangan buntu, tulisan keluar papan,
 skrip jahat di model gratis, tipe, dan tes.
 
@@ -71,6 +73,8 @@ Buka folder ini di Claude Code; server terdaftar lewat `.mcp.json`. Untuk memaka
 ```powershell
 claude mcp add roblox-mcp -- node <folder-ini>\server\src\index.ts
 ```
+Di dalam alatmu, server dan pluginnya bernama `roblox-mcp`. Itu ID teknis milik WardenForge.
+
 Lalu minta: *"pasang plugin Studio"*. Mulai ulang Studio, dan izinkan akses ke `localhost` kalau ditanya.
 
 ## Pakai
