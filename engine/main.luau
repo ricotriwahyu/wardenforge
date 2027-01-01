@@ -206,6 +206,71 @@ commands["asset.audit"] = function(request)
 	}
 end
 
+-- Aset impor sebagai pohon .model.json untuk map_photo. Mesh tidak bisa dibaca di sini, jadi digambar kotaknya.
+commands["asset.tree"] = function(request)
+	local children, meshes = {}, 0
+	local function triple(v: any): { number }
+		return { v.X, v.Y, v.Z }
+	end
+	for _, path in request.paths do
+		local _, roots = open(path)
+		for _, root in roots do
+			local records, instances = FromInstances.collect(root)
+			for i, r in records do
+				local part = instances[i]
+				if r.shape == "Mesh" then
+					meshes += 1
+				end
+				local lights = {}
+				for _, light in part:GetChildren() do
+					if light:IsA("Light") then
+						local properties: { [string]: any } = {
+							Color = { light.Color.R, light.Color.G, light.Color.B },
+							Brightness = light.Brightness,
+							Enabled = light.Enabled,
+							Shadows = light.Shadows,
+							Range = light.Range,
+						}
+						if light.ClassName ~= "PointLight" then
+							properties.Angle, properties.Face = light.Angle, light.Face.Name
+						end
+						table.insert(lights, { className = light.ClassName, properties = properties })
+					end
+				end
+				table.insert(children, {
+					name = "Impor",
+					className = if r.shape == "Wedge"
+						then "WedgePart"
+						elseif r.shape == "CornerWedge" then "CornerWedgePart"
+						else "Part",
+					properties = {
+						Size = triple(part.Size),
+						CFrame = {
+							CFrame = {
+								position = { r.position.x, r.position.y, r.position.z },
+								orientation = {
+									{ r.right.x, r.up.x, r.back.x },
+									{ r.right.y, r.up.y, r.back.y },
+									{ r.right.z, r.up.z, r.back.z },
+								},
+							},
+						},
+						Color = { part.Color.R, part.Color.G, part.Color.B },
+						Material = part.Material.Name,
+						Shape = if r.shape == "Mesh" then "Block" else r.shape,
+						Transparency = r.transparency,
+						CastShadow = part.CastShadow,
+						Reflectance = part.Reflectance,
+					},
+					children = lights,
+				})
+			end
+		end
+	end
+	fs.writeFile(request.output, serde.encode("json", { className = "Folder", children = children }))
+	return { parts = #children, meshes = meshes }
+end
+
 commands["asset.import"] = function(request)
 	local _, roots, extension = open(request.path)
 	if extension == "rbxl" or extension == "rbxlx" then

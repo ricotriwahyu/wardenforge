@@ -13,7 +13,15 @@ local Rects = require("../Rects")
 
 type Rect = Rects.Rect
 
-export type Opening = { at: { number }, along: string, width: number, bottom: number?, height: number, glass: boolean? }
+export type Opening = {
+	at: { number },
+	along: string,
+	width: number,
+	bottom: number?,
+	height: number,
+	glass: boolean?,
+	broken: boolean?,
+}
 export type Spec = {
 	id: string,
 	at: { number },
@@ -91,6 +99,46 @@ local function walls(
 	return layers
 end
 
+-- Kaca yang tinggal gerigi di tepi bukaan; tengahnya bolong, angin dan pandangan lewat.
+local function pecah(b: Builder.Builder, o: Opening, y0: number)
+	local style = Palette.style(
+		"#8fa3a6",
+		"Glass",
+		{ transparency = 0.45, reflectance = 0.1, canCollide = false, castShadow = false }
+	)
+	local seed = math.floor(o.at[1] * 31 + o.at[2] * 57)
+	local function chance(): number
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return seed / 2147483648
+	end
+	local function body()
+		-- Tiap sisi: bilah segitiga yang alasnya di kusen dan ujungnya ke tengah.
+		for side = 0, 3 do
+			local flat = side % 2 == 0
+			local long, across = if flat then o.width else o.height, if flat then o.height else o.width
+			b:pose(vector.create(0, o.height / 2, 0), vector.create(0, 0, side * 90), function()
+				local u = -long / 2
+				while u < long / 2 - 0.05 do
+					local w = math.min(0.3 + chance() * 0.8, long / 2 - u)
+					if chance() > 0.12 then
+						local reach = across * (0.08 + chance() ^ 1.7 * 0.36)
+						b:add(
+							"KacaPecah",
+							"Wedge",
+							vector.create(u + w / 2, -across / 2 + reach / 2, 0),
+							vector.create(0.07, reach, w),
+							vector.create(0, if chance() < 0.5 then 90 else 270, 0),
+							style
+						)
+					end
+					u += w
+				end
+			end)
+		end
+	end
+	b:pose(vector.create(o.at[1], y0, o.at[2]), vector.create(0, if o.along == "x" then 0 else 90, 0), body)
+end
+
 function Denah.build(b: Builder.Builder, spec: Spec)
 	local t = spec.thickness or 1
 	local base = spec.base or 0.3
@@ -117,7 +165,9 @@ function Denah.build(b: Builder.Builder, spec: Spec)
 	local glass = Palette.style("#26313a", "Glass", { transparency = 0.45 })
 	for _, window in spec.windows or {} do
 		local y0 = cut(window, 3)
-		if window.glass ~= false then
+		if window.broken then
+			pecah(b, window, y0)
+		elseif window.glass ~= false then
 			local x, z, half = window.at[1], window.at[2], window.width / 2
 			if window.along == "x" then
 				b:box("Glass", x - half, y0, z - 0.08, x + half, y0 + window.height, z + 0.08, glass)

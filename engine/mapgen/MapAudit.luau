@@ -38,6 +38,7 @@ local GROWS: { [string]: boolean } = {
 	grass = true,
 	bamboo = true,
 	vines = true,
+	peeling = true, -- catnya ada di tembok, di belakang lemari sekalipun
 	bush = true,
 	undergrowth = true,
 	tree = true,
@@ -129,13 +130,7 @@ local function onRoads(layout: Schema.Layout, builder: Builder.Builder, solids: 
 	local allowed: { [string]: boolean } = {}
 	for i, spec in Build.expand(layout.pieces or {}) do
 		local entry = Pieces[spec.type]
-		if
-			spec.onRoad
-			or spec.type == "door"
-			or spec.type == "puddle"
-			or entry.mount == "small"
-			or entry.mount == "wall"
-		then
+		if spec.onRoad or spec.type == "door" or entry.mount == "small" or entry.mount == "wall" or entry.surface then
 			allowed[spec.id or `{spec.type}{i}`] = true
 		end
 	end
@@ -194,7 +189,7 @@ local function pieceNames(layout: Schema.Layout): { [string]: any }
 	local out: { [string]: any } = {}
 	for i, spec in Build.expand(layout.pieces or {}) do
 		out[spec.id or `{spec.type}{i}`] = spec
-		if GROWS[spec.type] then
+		if GROWS[spec.type] or Pieces[spec.type].surface then
 			spec.overlaps = true
 		end
 	end
@@ -228,6 +223,15 @@ local function overlaps(layout: Schema.Layout, builder: Builder.Builder, solids:
 		if hidden(a) or hidden(b) then
 			continue
 		end
+		-- Barang yang berdiri di dudukan atau kasur model (`top`) memang berada di dalam kotaknya.
+		local function seated(box: any, thing: any): boolean
+			local seat = box.record.name == "ModelBlender" and box.style.attributes.Atas
+			local low = box.record.position.y - box.record.size.y / 2
+			return seat and thing.record.position.y >= low + seat
+		end
+		if seated(a, b) or seated(b, a) then
+			continue
+		end
 		-- Dari benda bebas disebut nama part-nya, dari potongan nama Model-nya.
 		local nameA = if specA then pieceA :: string else a.record.name
 		local nameB = if specB then pieceB :: string else b.record.name
@@ -237,6 +241,10 @@ local function overlaps(layout: Schema.Layout, builder: Builder.Builder, solids:
 		-- Kabel lampu gantung boleh melewati balok plafon.
 		local lead = if specA then specA else specB
 		if nameB == "BalokPlafon" and Pieces[lead.type].mount == "ceiling" then
+			continue
+		end
+		-- Papan palang dan tirai memang dipasang menutupi kusen dan ambangnya.
+		if (nameB == "AmbangJendela" or nameB == "Kusen") and (Pieces[lead.type].over or lead.over == true) then
 			continue
 		end
 		local label = `{nameA}|{nameB}`
@@ -390,14 +398,37 @@ function MapAudit.run(layout: Schema.Layout, builder: Builder.Builder): Report
 			and (specs[owner(a.group) or ""] ~= nil or specs[owner(b.group) or ""] ~= nil)
 		-- Puing dan daun yang berserakan memang nyaris bersentuhan; sulur sewarna boleh berimpit.
 		local leafA, leafB = a.record.name == "Sulur", b ~= nil and b.record.name == "Sulur"
-		local leaves = (leafA and leafB) or ((leafA or leafB) and finding.kind == "celah")
+		local leaves = (leafA and leafB)
+			or ((leafA or leafB) and finding.kind == "celah")
+			-- Gerigi kaca pecah memang nyaris menyentuh kusennya.
+			or (b ~= nil and (a.record.name == "KacaPecah" or b.record.name == "KacaPecah"))
 		local scattered = b ~= nil
 			and finding.kind == "celah"
 			and a.group == b.group
 			and specs[owner(a.group) or ""] ~= nil
 			and not a.record.canCollide
 			and not b.record.canCollide
-		if not loose and not scattered and not leaves then
+		-- Noda dan serpihan: cakramnya saling menutup dan serpihnya boleh terangkat. Yang tetap salah hanya dua noda
+		-- dari potongan berbeda yang benar-benar sebidang.
+		local function surface(piece: any): boolean
+			local spec = piece and specs[owner(piece.group) or ""]
+			return spec ~= nil and Pieces[spec.type].surface == true
+		end
+		local stained = (surface(a) or surface(b))
+			and not (
+				finding.kind == "z-fight"
+				and b ~= nil
+				and a.group ~= b.group
+				and math.abs(finding.gap or 0) < 0.006
+				and a.style.color ~= b.style.color
+			)
+		local speckled = b ~= nil
+			and a.group == b.group
+			and (a.style.color == b.style.color or math.abs(finding.gap or 0) >= 0.006)
+			and a.style.castShadow == false
+			and b.style.castShadow == false
+			and not a.record.canCollide
+		if not loose and not scattered and not leaves and not stained and not speckled then
 			table.insert(findings, finding)
 		end
 	end

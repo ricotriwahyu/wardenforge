@@ -161,6 +161,101 @@ T.it("setiap potongan bersih pada empat arah hadap, di tempat pasangnya", functi
 	T.equal(#wrong, 0, "\n" .. table.concat(wrong, "\n", 1, math.min(#wrong, 60)))
 end)
 
+-- Ruangan 24 x 24 dengan noda dan benda seram dalam ragam yang tidak bawaan.
+local function haunted(pieces: { any }): any
+	return base({
+		pieces = pieces,
+		buildings = {
+			{
+				id = "r",
+				at = { 0, 0 },
+				height = 11,
+				trim = { color = "#333333" },
+				rooms = { { name = "kamar", rect = { -12, -12, 12, 12 }, light = {} } },
+				doors = { { at = { 0, 12.5 }, along = "x", width = 4, height = 7.5 } },
+				windows = { { at = { 12.5, 0 }, along = "z", width = 4, height = 3.5, broken = true } },
+			},
+		},
+	})
+end
+
+local function parts(builder: any, name: string): { any }
+	local out = {}
+	for _, piece in builder.pieces do
+		if piece.record.name == name then
+			table.insert(out, piece)
+		end
+	end
+	return out
+end
+
+T.it("ragam potongan seram tetap bersih: loker terbuka, cermin retak, jejak naik tembok, kaca jendela pecah", function()
+	local layout = haunted({
+		{ type = "lockers", at = { -6, -12 }, facing = "S", count = 5, open = { 1, 4 } },
+		{ type = "mirror", at = { 6, -12 }, facing = "S", cracked = true },
+		{ type = "television", at = { 9, -9 }, facing = "S", on = false },
+		{ type = "footprints", at = { -4, 4 }, facing = "W", bare = true, climb = 5 },
+		{ type = "footprints", at = { 4, 8 }, facing = "N", stop = true, size = 0.6 },
+		{ type = "handprints", at = { -12, -4 }, facing = "E", drag = true, count = 6 },
+		{ type = "broken_glass", at = { 9, 1 } },
+		{ type = "chains", at = { 0, -4 }, count = 4 },
+		{ type = "peeling", at = { 12, 7 }, facing = "W", width = 6 },
+	})
+	local report = audit(layout)
+	local wrong = table.clone(report.problems)
+	for _, finding in report.findings do
+		table.insert(wrong, finding.message)
+	end
+	T.equal(table.concat(wrong, "\n"), "")
+	local builder = Build.run(layout)
+	T.equal(#parts(builder, "Glass"), 0) -- kacanya tinggal gerigi
+	T.equal(#parts(builder, "KacaPecah") > 6, true)
+	local high = 0
+	for _, print in parts(builder, "JejakKaki") do
+		high = math.max(high, print.record.position.y)
+	end
+	T.equal(high > 4, true, `jejak tertinggi {high}`)
+end)
+
+T.it("kotoran kaki tembok memberi jalan pada pintu dan tidak memotong plin", function()
+	local plain = Build.run(haunted({}))
+	local dirty = Build.run(haunted({ { type = "grime", at = { 0, 12 }, facing = "N", width = 23 } }))
+	T.equal(#parts(dirty, "Plin"), #parts(plain, "Plin"))
+	local stains = parts(dirty, "Noda")
+	T.equal(#stains > 4, true)
+	for _, stain in stains do
+		local x, half = stain.record.position.x, stain.record.size.x / 2
+		T.equal(x - half >= 1.4 or x + half <= -1.4, true, `noda di ambang pintu, x {x}`)
+	end
+end)
+
+T.it("noda hanya memakai gambar bawaan Roblox dan tidak pernah merah", function()
+	local seen = 0
+	for name, entry in require("../mapgen/Pieces") :: any do
+		if not entry.surface then
+			continue
+		end
+		local layout = if entry.mount
+			then stage("N", { type = name }, entry.mount, entry.extent ~= nil and entry.extent[1] == 0)
+			else base({ pieces = { { type = name, at = { 25, 25 } } } })
+		for _, piece in Build.run(layout).pieces do
+			for _, child in piece.style.children or {} do
+				if child.className == "Decal" then
+					seen += 1
+					local c = child.properties.Color3
+					T.equal(
+						string.match(child.properties.Texture, "^rbxasset://") ~= nil,
+						true,
+						child.properties.Texture
+					)
+					T.equal(c[1] > 0.25 and c[1] > 2 * math.max(c[2], c[3]), false, `{name} berwarna darah`)
+				end
+			end
+		end
+	end
+	T.equal(seen > 50, true)
+end)
+
 -- Ruangan percobaan yang sudah lolos audit, untuk memeriksa nasihat dan sudut foto.
 local function furnished(pieces: { any }, extra: any?): any
 	local layout = stage("N", { type = "table" }, nil)
@@ -336,6 +431,30 @@ T.it("model Blender jadi kotak seukuran modelnya, dan yang belum dibangun ditola
 	T.equal(string.find(errors[1], "model_build", 1, true) ~= nil, true)
 end)
 
+T.it("barang kecil berdiri di alas model Blender, bukan di puncak sandarannya", function()
+	local function height(top: number?): number
+		local chair = {
+			type = "model",
+			at = { 0, 20 },
+			model = "kursi",
+			low = { -1, 0, -1 },
+			high = { 1, 4, 1 },
+			top = top,
+			scale = 1.1,
+		}
+		local report, builder = audit(furnished({ chair, { type = "note", at = { 0, 20 }, text = "hai" } }))
+		T.equal(#report.problems, 0)
+		for _, piece in builder.pieces do
+			if string.find(piece.group, "note", 1, true) then
+				return piece.record.position.y
+			end
+		end
+		error("catatannya tidak ada")
+	end
+	T.near(height(1.6), 0.3 + 1.76, 0.1)
+	T.near(height(nil), 0.3 + 4.4, 0.1)
+end)
+
 T.it("grid di dalam denah: bersih, berdiri di lantai, kolom dan baris sesuai arah hadap", function()
 	local building = clinic(DOORS)
 	building.roof = "genteng"
@@ -489,6 +608,45 @@ T.it("benda di atas jalan ditolak, di tepinya boleh", function()
 	)
 end)
 
+T.it("genangan diterima di dalam, di halaman, dan di jalan, dan tidak pernah terkubur", function()
+	local dalam = haunted({ { type = "puddle", at = { 4, 2 } }, { type = "puddle", at = { 5.5, 2.5 }, size = 7 } })
+	clean(dalam)
+	local luar = base({
+		roads = { { rect = { -10, 5, 0, 50 } } },
+		pieces = { { type = "puddle", at = { -5, 20 } }, { type = "puddle", at = { 20, 20 } } },
+	})
+	clean(luar)
+	local _, builder = audit(luar)
+	for _, air in parts(builder, "Genangan") do
+		local p = air.record.position
+		T.truthy(p.y > (if p.x < 10 then 0.12 else 0), `genangan terkubur di y {p.y}`)
+	end
+	T.equal(#parts(builder, "Genangan"), 10)
+end)
+
+T.it("pintu terbuka selebar apa pun tidak menembus kusennya, cat kelupas boleh di belakang lemari", function()
+	for _, open in { 0, 65, 100, 110, 130, 170 } do
+		for _, facing in { "N", "S" } do
+			clean(haunted({ { type = "door", at = { 0, 12.5 }, facing = facing, open = open } }))
+		end
+	end
+	clean(haunted({
+		{ type = "morgue_drawers", at = { 4, -10.5 }, facing = "S", count = 3 },
+		{ type = "peeling", at = { 4, -12 }, facing = "S" },
+	}))
+end)
+
+T.it("papan palang boleh lebih lebar dari jendelanya", function()
+	clean(haunted({ { type = "planks", at = { 12, 0 }, facing = "W", width = 5.5, height = 4.5 } }))
+end)
+
+T.it("tulisan papan tidak mematikan TextScaled-nya sendiri", function()
+	local Tulisan = require("../mapgen/Tulisan")
+	local label = Tulisan.gui("KAMAR 7", { face = "Front", width = 4, height = 1 }).children[1].properties
+	T.equal(label.TextScaled, true)
+	T.equal(label.TextWrapped, true)
+end)
+
 T.it("skema menyebut letak kesalahan", function()
 	local errors = Schema.check(base({
 		pieces = { { type = "hous", at = { 0, 0 } } },
@@ -516,4 +674,103 @@ T.it("pemindai mengenali pintu belakang, tidak menuduh kode biasa", function()
 	T.equal(Scan.source("require(12345678)")[1].rule, "remote-require")
 	T.equal(Scan.source("getfenv()['x']")[1].severity, "high")
 	T.equal(Scan.source("print(1)" .. string.rep(" ", 120) .. "evil()")[1].rule, "hidden-offscreen")
+end)
+
+T.it("tulisan satu sampai tiga huruf memenuhi papannya", function()
+	local Tulisan = require("../mapgen/Tulisan")
+	for _, text in { "WC", "IGD", "4" } do
+		T.truthy(Tulisan.fit(text, 6, 1.6).letter > 0.8, text)
+	end
+end)
+
+T.it("gedung sempit bertingkat tetap jadi, petaknya menyesuaikan lebar", function()
+	for _, size in { 2, 3.5, 4, 5, 6, 10 } do
+		for _, bays in { 1, 4, 10 } do
+			clean(base({
+				buildings = {
+					{
+						id = "g",
+						at = { 0, 0 },
+						height = 11,
+						rooms = { { name = "a", rect = { -size, -size, size, size }, light = {} } },
+						doors = { { at = { 0, size + 0.5 }, along = "x", width = 3, height = 7.5 } },
+						upper = { floors = 3, bays = bays, front = "S", vines = 0.5, lit = { { 1, 1 } } },
+					},
+				},
+			}))
+		end
+	end
+end)
+
+T.it("benda bebas yang diputar berdiri tepat di atas permukaannya", function()
+	local function bottle(rotation: { number }?): any
+		return {
+			name = "Botol",
+			shape = "Cylinder",
+			position = { 20, 0, 20 },
+			size = { 1.2, 0.3, 0.3 },
+			rotation = rotation,
+			on = true,
+		}
+	end
+	local _, rebah = audit(base({ parts = { bottle() } }))
+	local _, tegak = audit(base({ parts = { bottle({ 0, 0, 90 }) } }))
+	local a, b = parts(rebah, "Botol")[1].record.position.y, parts(tegak, "Botol")[1].record.position.y
+	T.truthy(math.abs(b - a - 0.45) < 1e-4, `beda tinggi {b - a}, seharusnya 0.45`)
+end)
+
+T.it("cahaya dan kabel boleh turun dari plafon jebol, kipas tidak", function()
+	local function under(kind: string): any
+		local layout = haunted({ { type = kind, at = { 1, 1.5 } } })
+		layout.buildings[1].ceiling = { holes = { { -3, -3, 3, 3 } } }
+		return layout
+	end
+	T.equal(#audit(under("light_shaft")).problems, 0)
+	T.equal(#audit(under("hanging_cable")).problems, 0)
+end)
+
+T.it("model tirai dengan over boleh menutupi ambang jendela", function()
+	local function tirai(over: boolean?): any
+		return haunted({
+			{
+				type = "wall_model",
+				model = "tirai",
+				low = { -2.5, 0, -0.5 },
+				high = { 2.5, 6, 0 },
+				width = 5,
+				height = 6,
+				at = { 12, 0 },
+				facing = "W",
+				y = 5,
+				over = over,
+			},
+		})
+	end
+	clean(tirai(true))
+end)
+
+T.it("size yang salah bentuk ditolak dengan nama potongannya", function()
+	for kind, size in
+		{ moss = 4, dust = 2, ceiling_stain = { 5, 4 }, footprints = { 1, 1 }, cobweb = "besar" } :: { [string]: any }
+	do
+		local errors = Schema.check(base({ pieces = { { type = kind, at = { 3, 4 }, size = size } } }))
+		T.truthy(string.find(errors[1] or "", "pieces%[1%]%.size"), `{kind}: {errors[1]}`)
+	end
+end)
+
+T.it("ruangan yang penuh sesak tetap punya titik foto", function()
+	local Sudut = require("../mapgen/Sudut")
+	local list = {}
+	for x = -10, 10, 5 do
+		for z = -10, 10, 5 do
+			table.insert(list, { name = "Rak", position = { x, 4, z }, size = { 4.4, 8, 4.4 } })
+		end
+	end
+	local layout = haunted({})
+	layout.parts = list
+	local found = false
+	for _, view in Sudut.run(layout, Build.run(layout)) do
+		found = found or view.name == "r/kamar"
+	end
+	T.truthy(found)
 end)

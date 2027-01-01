@@ -325,18 +325,4 @@ function Luar.nisan(b, spec, _random)
 	b:box("Gundukan", -0.8, -0.5, -4.2, 0.8, 0.45, -0.7, s("#33291d", "Ground"))
 end
 
-function Luar.genangan(b, spec, _random)
-	local size = spec.size or 4
-	b:post("Genangan", 0, 0, -0.3, 0.18, size, s("#0e1418", "Glass", { reflectance = 0.25, canCollide = false }))
-	b:post(
-		"Genangan",
-		size * 0.35,
-		size * 0.25,
-		-0.3,
-		0.24,
-		size * 0.6,
-		s("#0e1418", "Glass", { reflectance = 0.25, canCollide = false })
-	)
-end
-
 return Luar

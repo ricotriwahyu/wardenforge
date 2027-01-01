@@ -4,8 +4,41 @@ description: map yang padat, tua, dan terbengkalai tanpa benda melayang, menembu
 ---
 # set-dressing
 
-Sesudah `build-map` valid, kerjakan `advice` dari `map_build` lapis demi lapis. Potongan yang siap dipakai: `peeling`, `vines`, `debris`,
-`papers`, `fallen_panels`, `lumber`, `hose`, `planks`, `curtain`, `bush`, `rocks`, `puddle`, `tree` (`dead: true`). Contoh jalan: `projects/kursi-turun-lengkap/tools/usang.mjs` dan `src/client/RupaBenda.luau`.
+Sesudah `build-map` valid, kerjakan `advice` dari `map_build` lapis demi lapis. Contoh jadi: `projects/rumah-sakit-contoh/maps/map.json` (rumah sakit 10 ruangan, sekitar 120 tanda kerusakan, lolos audit).
+
+## Kerusakan: pilih penyebabnya dulu, baru potongannya
+Tentukan satu sebab per ruangan, lalu pasang tandanya dari sumber ke akibat. Noda yang disebar rata terlihat seperti stiker.
+
+| Sebab | Tanda, dari sumbernya ke bawah | Tempat |
+|---|---|---|
+| Atap bocor | `leak` (noda, tetes, genangan sekaligus), `ceiling_stain`, `water_stain` di tembok terdekat, `mold` di kakinya | ruangan basah, lorong, lantai teratas |
+| Plafon runtuh | `ceiling.holes`, `fallen_panels`, `debris`, `hanging_cable`, `light_shaft`, `moss` dan `leaves` tepat di bawahnya | ruangan besar atau lorong, 1-2 per map |
+| Jendela pecah | `"broken": true` di jendelanya, `broken_glass` di bawahnya, `leaves`, `water_stain` di bawah ambang | ruangan di tembok luar |
+| Kebakaran | `scorch` di tembok, `burn_mark` di lantai depannya, `ceiling_stain` di atasnya | satu sudut saja |
+| Ditinggal lama | `grime` selebar tembok, `cobweb` di sudut, `dust`, `peeling`, `crack`, `broken_tiles`, `floor_crack` | semua ruangan, 2-3 jenis |
+| Seseorang | `footprints`, `handprints`, `scratches`, `mirror` retak | 3-5 kali di seluruh map |
+
+Lainnya: `papers`, `lumber`, `hose`, `planks`, `curtain`, `vines`, `wall_moss`, `chains`, `lockers`, `television`, `puddle`, `tree` (`dead`).
+
+Tanda DITAMBAHKAN di atas kerusakan yang sudah ada, tidak menggantikannya. Hitung dulu `peeling`, `debris`, `fallen_panels`, `vines`, dan
+`papers`; jumlahnya tidak boleh turun sesudah noda dipasang. Noda itu datar: tanpa puing dan cat kelupas di dekatnya, ruangannya malah
+terlihat lebih bersih. Di jalur utama, tiap 12 stud harus terlihat satu tanda dari setinggi mata.
+
+### Tanda yang bercerita
+- Satu jejak = satu kalimat. `footprints` `size` 0.7 `bare` keluar dari tempat yang seharusnya tertutup, `climb` sampai naik tembok. Atau `stop`: dua telapak
+  berdampingan di depan jendela, lalu tidak ada lagi.
+- `handprints` `size` 0.6 pada `y` 3 terbaca sebagai anak-anak. Pada `y` 4.4 ukuran 1 terbaca sebagai orang dewasa.
+- `scratches` di sisi DALAM pintu atau tembok berarti ada yang dikurung. Beri `handprints` di sisi luarnya dan nama ruangan di atasnya.
+- Jelaga, lumpur, debu, air. Jangan merah: gambar darah bisa membuat akun dimoderasi, dan telapak jelaga justru lebih bikin penasaran.
+
+### Aturan hasil uji foto
+- `grime` cukup satu per sisi tembok, selebar temboknya; bukaan pintu dikosongkan sendiri. Inilah yang paling menghapus kesan "baru dipel".
+- `cobweb` cukup ditaruh beberapa stud dari sudut; ia mencari pojok dan plafonnya sendiri.
+- Noda di tempat gelap tidak terlihat. Taruh yang penting di tepi kolam cahaya; sinar menyamping paling menonjolkannya.
+- `light_shaft` paling banyak dua dan harus punya lubang di atasnya. Lebih dari itu terlihat seperti panggung.
+- Noda memudar lewat Decal bertekstur bawaan Roblox (`rbxasset://`), jadi tidak ada yang perlu diunggah. Kalau membuat noda sendiri, pakai
+  daftar tekstur di `engine/mapgen/pieces/Noda.luau`. Part polos yang ditumpuk selalu terlihat sebagai lingkaran atau kotak.
+- Map sekitar 90 x 40 stud dengan semua ini: 12.900 part. Untuk HP, kurangi `crack` dan `cobweb` dulu (70-90 part per buah).
 
 ## Lapisan, dari besar ke kecil
 1. **Siluet luar**: bukit, rumah kosong, tiang listrik, pohon mati, kebun jagung. Tidak ada arah yang berakhir di kekosongan.

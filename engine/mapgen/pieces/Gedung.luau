@@ -17,6 +17,7 @@ local v = vector.create
 
 local DEEP = 2.2 -- cekungan balkon
 local PIER = 3 -- tembok padat di tiap ujung
+local NARROW = 3 -- petak balkon tersempit
 
 local Gedung = {}
 
@@ -82,14 +83,20 @@ local function face(
 	local half = side.long / 2
 	local cut = if side.full then 0 else DEEP -- sudutnya sudah diisi sisi yang penuh
 	local y1 = y0 + floors * tall
-	for _, x in { -1, 1 } do
+	for _, x in if half - PIER < NARROW / 2 then {} else { -1, 1 } do
 		local a, c = x * (half - cut), x * (half - PIER)
 		b:box("TembokUjung", math.min(a, c), y0, 0, math.max(a, c), y1, DEEP, beton)
 	end
 	local inner = half - PIER
-	local bays = if side.front then up.bays or 4 else math.max(1, math.floor(inner * 2 / 9))
+	-- Muka yang terlalu sempit untuk satu balkon jadi tembok polos; selebihnya tiap petak minimal 3 stud.
+	local plain = inner * 2 < NARROW
+	local bays = if side.front then up.bays or 4 else math.floor(inner * 2 / 9)
+	bays = math.clamp(bays, 1, math.max(1, math.floor(inner * 2 / NARROW)))
 	local step = inner * 2 / bays
-	for i = 1, floors do
+	if plain then
+		b:box("TembokUjung", cut - half, y0, 0, half - cut, y1, DEEP, beton)
+	end
+	for i = 1, if plain then 0 else floors do
 		local y = y0 + (i - 1) * tall
 		b:box("Balkon", -inner, y, 0, inner, y + 3, DEEP, if i % 2 == 0 then beton else tua)
 		b:box("BibirBalkon", -inner, y + 3, -0.12, inner, y + 3.25, 0.5, tua)
@@ -130,12 +137,13 @@ local function face(
 			)
 			if lit then
 				-- Bayangan benda di balik kaca: ada yang masih memakai kamar ini.
+				local right = math.min(a + 1.5, mid - 0.2)
 				b:box(
 					"Siluet",
-					a + 0.7,
+					math.min(a + 0.7, right - 0.4),
 					low,
 					DEEP - 0.27,
-					a + 1.5,
+					right,
 					low + (high - low) * 0.5,
 					DEEP - 0.2,
 					s("#2a1a0c", "Fabric")
@@ -143,7 +151,7 @@ local function face(
 			end
 		end
 	end
-	for i = 0, bays do
+	for i = 0, if plain then -1 else bays do
 		local x = -inner + i * step
 		local clear = true
 		for _, o in side.openings do
@@ -227,7 +235,7 @@ local function face(
 		end
 	end
 	local vines = up.vines or 0
-	if vines > 0 then
+	if vines > 0 and not plain then
 		for i = 0, bays do
 			if random() < vines + 0.25 then
 				b:pose(v(0, 0, -0.3), v(0, 0, 0), function()
@@ -303,28 +311,31 @@ function Gedung.build(b: B, spec: any, r: Rects.Rect, y0: number)
 		cz + hz + 0.4,
 		beton
 	)
-	b:box("RumahMesin", cx + wide * 0.3 - 4, y1 + 0.6, cz - 3, cx + wide * 0.3 + 4, y1 + 9, cz + 3, beton)
-	b:add(
-		"TangkiAtap",
-		"Cylinder",
-		v(cx - wide * 0.36, y1 + 6.4, cz),
-		v(5.5, 3.6, 3.6),
-		v(0, 0, 0),
-		s("#4a4038", "CorrodedMetal")
-	)
-	for _, x in { -1.6, 1.6 } do
-		b:box(
-			"DudukanTangki",
-			cx - wide * 0.36 + x - 0.25,
-			y1 + 0.6,
-			cz - 1.2,
-			cx - wide * 0.36 + x + 0.25,
-			y1 + 5,
-			cz + 1.2,
-			s("#3a3d3f", "Metal")
+	-- Di atap kecil mesin dan tangkinya menembus lisplang.
+	if wide >= 22 and deep >= 10 then
+		b:box("RumahMesin", cx + wide * 0.3 - 4, y1 + 0.6, cz - 3, cx + wide * 0.3 + 4, y1 + 9, cz + 3, beton)
+		b:add(
+			"TangkiAtap",
+			"Cylinder",
+			v(cx - wide * 0.36, y1 + 6.4, cz),
+			v(5.5, 3.6, 3.6),
+			v(0, 0, 0),
+			s("#4a4038", "CorrodedMetal")
 		)
+		for _, x in { -1.6, 1.6 } do
+			b:box(
+				"DudukanTangki",
+				cx - wide * 0.36 + x - 0.25,
+				y1 + 0.6,
+				cz - 1.2,
+				cx - wide * 0.36 + x + 0.25,
+				y1 + 5,
+				cz + 1.2,
+				s("#3a3d3f", "Metal")
+			)
+		end
 	end
-	if (up.vines or 0) > 0 then
+	if (up.vines or 0) > 0 and wide >= 12 then
 		for i = 1, 7 do
 			local size = 2 + random() * 2.5
 			b:add(

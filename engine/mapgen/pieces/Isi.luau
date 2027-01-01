@@ -10,6 +10,7 @@
 
 local Builder = require("../Builder")
 local Cari = require("../Cari")
+local Noda = require("./Noda")
 local Palette = require("../Palette")
 local Tulisan = require("../Tulisan")
 
@@ -571,7 +572,24 @@ function Isi.pintu(b, spec, _random)
 	local wide, high = (spec.width or 3.5) - 0.3, (spec.height or 7.5) - 0.2
 	local daun = s(spec.color or "#4b5a4c", "WoodPlanks", { canCollide = false, tags = { "DaunPintu" } })
 	local besi = s("#8a6d35", "Metal", { canCollide = false })
-	b:pose(v(-wide / 2, 0, 0), v(0, -(spec.open or 65), 0), function()
+	-- Lewat 100 derajat daunnya melipat ke tembok, jadi engselnya pindah ke muka kusen; kalau tidak, ia menembus kusennya.
+	local open = math.min(spec.open or 65, 170)
+	local out = 0.78 * math.clamp((open - 95) / 15, 0, 1)
+	if out > 0 then
+		for _, y in { high * 0.16, high * 0.82 } do
+			b:box(
+				"EngselPintu",
+				-wide / 2 - 0.12,
+				y,
+				math.min(0.45, out - 0.1),
+				-wide / 2 + 0.1,
+				y + 0.3,
+				out + 0.04,
+				besi
+			)
+		end
+	end
+	b:pose(v(-wide / 2, 0, out), v(0, -open, 0), function()
 		b:box("DaunPintu", 0, 0, -0.1, wide, high, 0.1, daun)
 		for _, y in { 0.6, high * 0.52 } do
 			for _, z in { -0.16, 0.1 } do
@@ -815,18 +833,28 @@ end
 
 function Isi.reruntuh(b, spec, random)
 	local count = math.clamp(spec.count or 9, 1, 24)
-	local color = spec.color or "#7d7a70"
-	scatter(count, spec.spread or 0.7 * math.sqrt(count), random, function(x, z)
-		local w, h, d = between(random, 0.25, 0.7), between(random, 0.1, 0.35), between(random, 0.25, 0.6)
+	local spread = spec.spread or 0.7 * math.sqrt(count)
+	local tones = { spec.color or "#6f6b61", "#57534a", "#7d786c", "#5a3f33" }
+	local n = 0
+	scatter(count, spread, random, function(x, z)
+		n += 1
+		-- Sedikit bongkah, sisanya kerikil: ukuran yang seragam terlihat seperti balok mainan.
+		local big = if n % 5 == 1 then 1 else 0.3 + random() * 0.3
+		local w, h, d = between(random, 0.5, 1) * big, between(random, 0.2, 0.5) * big, between(random, 0.4, 0.9) * big
 		b:add(
 			"Reruntuh",
-			"Block",
-			v(x, rest(b, x, z) + h / 2, z),
+			if n % 3 == 0 then "Block" else "Wedge",
+			v(x, rest(b, x, z) + h * 0.45, z),
 			v(w, h, d),
-			v(0, random() * 180, 0),
-			s(color, "Concrete", { canCollide = false })
+			v(between(random, -9, 9), random() * 360, between(random, -9, 9)),
+			s(tones[n % 4 + 1], if n % 4 == 3 then "Brick" else "Concrete", { canCollide = false })
 		)
 	end)
+	-- Serbuk plester di sekelilingnya.
+	for k = 1, 2 do
+		local size = spread * between(random, 2.2, 3)
+		Noda.cap(b, "floor", Noda.TEX.asap, 0, 0, size, size, random() * 360, 0.05 + k * 0.004, "#8f8a7e", 0.25)
+	end
 end
 
 return Isi

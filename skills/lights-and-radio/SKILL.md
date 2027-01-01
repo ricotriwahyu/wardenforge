@@ -14,6 +14,7 @@ Contoh jalan: `projects/kursi-turun-lengkap/src/server/Listrik.luau` (murni, ada
 - Matikan dengan suara `klik` dan kedip sebentar, supaya pemain tahu itu kejadian, bukan bug.
 - Listrik padam tidak mematikan senter. Tandai lampu yang padam dengan atribut, dan senter dengan `LampuPenting`; keduanya tidak boleh ikut
   aturan yang sama.
+- Kode siap pakai `Bekal.luau`: baterai senter dan tenaga lari satu pemain. Angka yang sudah dimainkan: lari 7 detik, pulih 0,6, baterai 240 detik.
 - Senter terbatas baterainya, dan menyalakannya membuat pemain lebih mudah terlihat. Itulah harganya terang.
 
 ## Radio

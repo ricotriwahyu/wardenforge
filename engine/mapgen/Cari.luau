@@ -48,6 +48,28 @@ function Cari.overhead(piece: Piece): boolean
 	return solid(piece) and piece.record.name ~= "RoomLight" and piece.record.name ~= "BalokPlafon"
 end
 
+-- Cahaya dan kabel putus boleh turun dari plafon yang jebol.
+function Cari.overheadOrHole(piece: Piece): boolean
+	return Cari.overhead(piece) or piece.record.name == "LangitJebol"
+end
+
+-- Apakah satu titik berada di dalam benda.
+function Cari.inside(pieces: { Piece }, p: vector, pick: Pick): boolean
+	for _, piece in pieces do
+		local r = piece.record
+		local offset = p - r.position
+		if
+			pick(piece)
+			and math.abs(vector.dot(offset, r.right)) < r.size.x / 2
+			and math.abs(vector.dot(offset, r.up)) < r.size.y / 2
+			and math.abs(vector.dot(offset, r.back)) < r.size.z / 2
+		then
+			return true
+		end
+	end
+	return false
+end
+
 function Cari.wall(piece: Piece): boolean
 	local area = string.match(piece.group, "^[^/]*")
 	return solid(piece)
@@ -67,10 +89,22 @@ end
 
 -- Tinggi permukaan teratas di bawah satu titik, tidak lebih tinggi dari `high`.
 function Cari.surface(pieces: { Piece }, x: number, z: number, low: number, high: number): number
-	local d = Cari.ray(pieces, vector.create(x, high, z), vector.create(0, -1, 0), high - low, function(piece)
+	local from, down = vector.create(x, high, z), vector.create(0, -1, 0)
+	local d = Cari.ray(pieces, from, down, high - low, function(piece)
 		return solid(piece) or piece.record.name == "Karpet"
 	end)
-	return if d then high - d else low
+	local top = if d then high - d else low
+	-- Kotak model Blender setinggi sandaran atau kepala ranjangnya; alas barangnya bisa lebih rendah.
+	for _, piece in pieces do
+		if piece.record.name == "ModelBlender" and hit(piece, vector.create(x, 1e4, z), down) then
+			local r, attributes = piece.record, piece.style.attributes :: any
+			local y = r.position.y - r.size.y / 2 + (attributes.Atas or r.size.y)
+			if y <= high then
+				top = math.max(top, y)
+			end
+		end
+	end
+	return top
 end
 
 return Cari

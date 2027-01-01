@@ -1,175 +1,120 @@
 # Memodelkan hantu dan orang
 
-Yang membuatnya terlihat seperti mainan hampir selalu lima hal ini: badan kapsul tegak lurus, muka polos yang digambari mata, tangan tanpa
-jari, baju yang menempel seperti cat, dan warna yang rata. Kerjakan kebalikannya.
+Yang membuatnya terlihat seperti mainan: berdiri lurus dengan tangan di samping, mata bola tanpa kelopak, kain bergaris tegak seperti kulit
+kayu, dan warna yang rata. Kepala, tangan, dan lengan sudah ada pahatannya di kit; tenagamu dipakai untuk pose, baju, dan cerita.
 
 ## Urutan
-1. **Siluet dulu.** Tulis satu kelainan yang terbaca dari ujung lorong gelap: bungkuk, terlalu tinggi, lengan sampai lutut, kepala rebah.
-   Satu saja, dibesarkan. Tubuh manusia 5 stud; hantu 5.5 sampai 7.
-2. **Badan dari `sculpt`** dengan profil lebar, tebal, dan garis punggung menurut tinggi. Garis punggung yang melengkung memberi pose.
-3. **Kain**: lipatan dari `sin(a * 9)` ditambah derau, melebar ke bawah, hilang di bahu; ujungnya robek; lumpur naik dari bawah.
-4. **Muka dipahat, bukan digambar**: rongga mata masuk 0.15, alis dan hidung keluar, pipi cekung, mulut masuk. Warna mengikuti dalamnya.
-   Mata bola kecil basah di dalam rongga gelap; kiri dan kanan tidak kembar.
-5. **Tangan**: siku dan pergelangan menonjol, di antaranya kurus. Empat jari beda panjang dan jempol, melengkung ke dalam.
-   **Bahu**: ujung atas lengan ditutup kubah dan masuk ke badan (lihat `kubah` di contoh), lalu bahunya menurun. Lengan yang dipotong rata
-   membuat hantu apa pun terlihat seperti balok kayu.
-6. **Rambut dari `blade`**: 90 sampai 130 helai dari ubun-ubun, 0.04 stud di luar kulit. Buka celah di depan muka, tutup satu sisi.
-7. `model_build`, lihat KEEMPAT sudut. Dari depan mukanya terbaca? Dari dekat ada bolong, sobekan aneh, atau bahu yang lepas?
-   Dari belakang masih meyakinkan? Perbaiki satu hal, bangun lagi. Tiga putaran atau lebih itu biasa.
+1. **Satu kalimat kerja**, bukan kata sifat: "ia membungkuk untuk mengintip ke bawah ranjang". Kalimat itu menentukan posenya.
+2. **Pose sebelum detail.** Tulis letak enam titik: pinggul, dada, kepala, dua tangan, lutut yang menekuk. Kepala paling sedikit 0.6 stud di
+   depan pinggul atau 0.4 di sampingnya. Kedua tangan mengerjakan hal berbeda; paling banyak satu yang tergantung.
+3. **Badan dari `sculpt`** menurut tinggi: lebar, tebal, garis punggung (depan-belakang), dan geseran (kiri-kanan). Pinggul dan bahu miring
+   berlawanan arah.
+4. **Kepala dari `kit.head`.** Pilih satu ekspresi, jangan semua sekaligus:
+   | Kesan | Angka |
+   |---|---|
+   | kosong, menunggu | `lids=(.35, .3), jaw=.12, gaunt=.9` |
+   | memohon | `lids=(.75, .6), jaw=.5, turn=(12, 0, -18)`, mata ke atas |
+   | senang melihatmu | `lids=(.6, .6), grin=.8, jaw=.15`, kepala lurus ke pemain |
+   | menjerit | `lids=(1, 1), jaw=1` — simpan untuk jumpscare |
+   Dua mata tidak pernah sama: bedakan `lids` 0.1 sampai 0.4. Mata menatap pemain walau badannya menghadap ke lain arah.
+   Yang mukanya tertutup (perban, masker, kerudung) tetap memakai `kit.head`, lalu penutupnya ditaruh 0.02 stud di luar kulitnya.
+5. **Lengan `kit.limb`, tangan `kit.hand`.** Lengan lima titik: bahu, tengah, siku, tengah, pergelangan; jari-jari 0.15, 0.115, 0.10, 0.088,
+   0.058. Pangkalnya masuk ke badan. `at` tangan = titik terakhir lengan, `along` = arah jarinya.
+6. **Kain** ditarik dari titik yang menahannya (bahu, pinggul, lutut, siku), lihat `lipatan` di contoh. Lipatan sejajar di seluruh badan
+   terlihat seperti kayu. Kotoran mengendap di lekuknya dan naik dari bawah.
+7. **Rambut dari `blade`**, 70 sampai 90 helai, jatuh lurus ke bumi walau kepalanya rebah. Buka celah di depan muka.
+8. `model_build`, lihat KEENAM gambar. Kolom kanan itulah yang dilihat pemain: disorot senter dari dekat, dan dari ujung lorong.
+   Dari jauh: posenya masih terbaca? Dari dekat: mata dan mulutnya tidak tertutup? Dari belakang: ada lubang di leher atau bahu?
+   Perbaiki satu hal, bangun lagi. Tiga putaran atau lebih itu biasa.
 
 ## Angka
-- Segitiga (paling banyak 20.000): badan 4.000, muka 5.000, dua lengan 1.500, jari 1.500, sisanya rambut. Terlalu banyak? Kurangi helai rambut.
-- Kulit pucat 0.3 sampai 0.4, kain 0.1 sampai 0.2. Yang lebih terang meledak putih kena senter.
+- Segitiga (paling banyak 20.000): `head` 5.800, dua `hand` 3.200, dua lengan 800, badan dan baju 4.000, rambut 5.000, sisanya perlengkapan.
+- `uvUsed` di bawah 0.5 berarti teksturnya terbuang. `kit.detail = 2` sebelum membuat bagian yang dilihat dekat (lencana, masker), lalu kembalikan
+  ke 1. Muka dan tangan sudah mendapat jatah lebih.
+- Tubuh manusia 5 stud; hantu 5.5 sampai 7. Kulit 0.25 sampai 0.35, kain 0.1 sampai 0.25. Yang lebih terang meledak putih kena senter.
 - Bagian yang bersambung harus saling masuk 0.1 atau lebih: pangkal lengan di dalam bahu, leher di dalam kepala.
-- `campur(warna, ..., wetness)`: angka keempat 1 untuk mata dan mulut, 0 untuk kain.
-- Tanpa darah dan luka terbuka: gambar seperti itu bisa membuat akun kena moderasi. Seram dari bentuk, pose, dan mata.
-- Pose jangan simetris dan jangan tegak: bungkuk minimal 0.5 stud di kepala, miring kepala minimal 15 derajat, satu bahu lebih rendah 0.1 sampai 0.2.
-  Kurang dari itu tidak terbaca di foto.
+- Warna keempat = basah: 1 untuk mata dan mulut, 0.2 untuk kain lembap, 0 untuk kain kering.
+- Tanpa darah dan luka terbuka: gambar seperti itu bisa membuat akun kena moderasi. Seram dari pose, mata, dan tangan.
 - Baju harus dikenali dari potongannya, bukan warnanya: kerah, tepi bukaan di depan (dua lembar `sculpt` yang tidak bertemu), kancing, saku,
-  tali, lengan baju yang lebih lebar dari tangannya. Kain yang melilit (perban, selendang) dibuat dari `tube` pipih atau pita yang bertumpuk
-  dengan tepi timbul, bukan garis yang digambar.
-- Tangan: telapaknya ada, jari mulai dari telapak, tebal 0.03 sampai 0.045. Lebih tipis terlihat seperti lidi.
+  tali, lengan baju yang lebih lebar dari tangannya. Kain yang melilit dibuat dari pita bertumpuk dengan tepi timbul, arah lilitannya
+  berganti-ganti, dan ada ujung yang lepas.
 - Atribut kecil menjelaskan siapa ia dulu: kerudung, lencana, sepatu sebelah, gelang nama. Satu atau dua cukup.
 
 ## Contoh yang jalan
 Tiru cara menyusunnya, bukan tokohnya. Fungsi bantu di atasnya boleh disalin apa adanya.
 ```python
-"""Penunggu sumur: perempuan tua bungkuk berkerudung kain basah. Berdiri di Y 0, menghadap -Z."""
+"""Penunggu sumur: perempuan membungkuk, satu tangan meraih, kepala menoleh ke yang melihat. Berdiri di Y 0, menghadap -Z."""
 import math
 import random
 
 from mathutils import Vector, noise
-
-KULIT, MEMAR, GELAP = (0.36, 0.36, 0.31), (0.13, 0.10, 0.13), (0.006, 0.005, 0.006)
-KAIN, LUMPUR = (0.12, 0.13, 0.11), (0.035, 0.028, 0.02)
-KEPALA = (0.0, 5.05, -0.55)  # condong ke depan: badannya bungkuk
-
-
-def campur(a, b, t):
-    t = max(0.0, min(1.0, t))
-    a, b = (*a, 0)[:4], (*b, 0)[:4]
-    return tuple(x + (y - x) * t for x, y in zip(a, b))
-
+KULIT, MEMAR = (.30, .30, .25), (.12, .09, .11)
+KAIN, LUMPUR, BASAH = (.17, .175, .15), (.035, .027, .018), (.07, .075, .065)
+KEPALA = (.10, 4.62, -1.02)
 
 def halus(x, a, b):
-    t = max(0.0, min(1.0, (x - a) / (b - a)))
-    return t * t * (3 - 2 * t)
-
-
+    t = max(0., min(1., (x - a) / (b - a))); return t * t * (3 - 2 * t)
+def campur(a, b, t):
+    t = max(0., min(1., t)); return tuple(x + (y - x) * t for x, y in zip(a, b))
 def antara(daftar, y):
     for (y0, v0), (y1, v1) in zip(daftar, daftar[1:]):
-        if y <= y1:
-            return v0 + (v1 - v0) * halus(y, y0, y1)
+        if y <= y1: return v0 + (v1 - v0) * halus(y, y0, y1)
     return daftar[-1][1]
+def acak(x, y, z=0., skala=1., oktaf=3): return noise.fractal(Vector((x * skala, y * skala, z * skala)), 1., 2., oktaf)
 
-
-def acak(x, y, z=0.0, skala=1.0, oktaf=3):
-    return noise.fractal(Vector((x * skala, y * skala, z * skala)), 1.0, 2.0, oktaf)
-
-
-def lekuk(x, y, cx, cy, rx, ry):  # 1 di pusat, 0 di tepi lonjong
-    return max(0.0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)
-
+# Kain ditarik dari titik-titik yang menahannya: (sudut keliling, tinggi, banyak lipatan, panjang, dalam)
+TAHAN = [(0.15, 4.3, 7, 1.5, .050), (3.0, 4.15, 7, 1.6, .050), (-1.05, 2.0, 6, 1.5, .075), (-2.4, 3.0, 5, 1.2, .045), (1.6, 3.5, 6, 2.0, .050)]
+def lipatan(a, y):
+    d = 0.
+    for s, t, n, panjang, dalam in TAHAN:
+        g = math.atan2(math.sin(a - s), math.cos(a - s)) * .8; j = math.hypot(g, t - y)
+        d += halus(t + .3 - y, 0, .5) * dalam * math.cos(math.atan2(g, t - y + .12) * n + 2.2 * acak(g, y * .5, s, 1.1)) * math.exp(-(j / panjang) ** 2) * halus(j, .02, .3)
+    return d
 
 def badan(kit):
-    kain = kit.painted("Kain", rough=0.85, spots=0.5, scale=2.6, streak=0.4, bump=0.6)
-    lebar = [(0, 0.95), (1.4, 0.72), (2.8, 0.50), (3.7, 0.60), (4.3, 0.62), (4.75, 0.24), (5.0, 0.16)]
-    tebal = [(0, 0.85), (1.4, 0.62), (2.8, 0.38), (3.7, 0.46), (4.3, 0.42), (4.75, 0.22), (5.0, 0.15)]
-    tengah = [(0, 0.25), (2.0, 0.20), (3.4, 0.28), (4.3, 0.05), (5.0, -0.42)]  # garis punggung: inilah bungkuknya
-
+    kain = kit.painted("Kain", rough=.8, spots=.45, scale=2.6, streak=.5, bump=.5)
+    lebar = [(0, .92), (1., .74), (2.3, .56), (3., .44), (3.7, .52), (4.15, .52), (4.42, .36), (4.6, .17)]
+    tebal = [(0, .80), (1., .66), (2.3, .50), (3., .34), (3.7, .40), (4.15, .36), (4.42, .26), (4.6, .15)]
+    punggung = [(0, .30), (1.4, .18), (2.5, .30), (3.3, .22), (4., -.22), (4.6, -.82)]
+    geser = [(0, 0), (1.6, .10), (2.6, .12), (3.6, -.02), (4.6, .06)]
     def bentuk(u, v):
-        a = math.tau * u
-        ca, sa = math.cos(a), math.sin(a)
-        robek = 0.35 * abs(acak(ca, sa, 1, 5)) + 0.12 * abs(math.sin(a * 17))
-        y = robek * (1 - v) + 5.0 * v
-        jatuh = max(0.0, 1 - y / 3.8)  # lipatan melebar ke bawah, hilang di bahu
-        lipat = (0.5 * math.sin(a * 9 + 1.5 * acak(ca, sa, y * 0.3, 1.5)) + 0.5 * acak(ca * 2, y * 0.4, sa * 2, 2.2)) * (0.02 + 0.13 * jatuh)
-        warna = campur(KAIN, LUMPUR, halus(2.4 - y + 0.9 * acak(ca, y * 0.6, sa, 1.7), 0, 2.2))
-        return ((antara(lebar, y) + lipat) * ca, y, antara(tengah, y) + (antara(tebal, y) + lipat) * sa), warna
+        a = math.tau * u; ca, sa = math.cos(a), math.sin(a)
+        robek = .30 * abs(acak(ca, sa, 1, 2.5)) + .22 * max(0, acak(ca, sa, 4, 7)); y = robek * (1 - v) + 4.6 * v
+        lutut = .24 * math.exp(-((a - 5.25) / .42) ** 2 - ((y - 1.75) / .55) ** 2)         # satu lutut mendorong kainnya
+        juntai = halus(2.2 - y, 0, 2) * (.11 * math.sin(a * 5 + 1.8 * acak(ca, sa, y * .25, 1.2)) + .05 * math.sin(a * 11 + 3 * acak(ca, sa, y * .3, 1.5)))
+        d = lipatan(a if a < math.pi else a - math.tau, y) + juntai + lutut + .035 * acak(ca * 1.5, y * .8, sa * 1.5, 1.6)
+        iga = .012 * math.sin(y * 26) * math.exp(-((y - 3.75) / .25) ** 2) * (1 if sa < 0 else .4)
+        warna = campur(KAIN, LUMPUR, halus(1.9 - y + 1.1 * acak(ca, y * .5, sa, 1.5), 0, 1.9)); warna = campur(warna, BASAH, .8 * halus(acak(ca, y * .35, sa, 1.1) + .3 * (y - 3), .1, .5))
+        warna = campur(warna, (.02, .018, .015), halus(-d, .01, .10) * .6)                         # kotoran mengendap di lekuk
+        return (antara(geser, y) + (antara(lebar, y) + d + iga) * ca, y, antara(punggung, y) + (antara(tebal, y) + d + iga) * sa), (*warna, .25 * halus(y, 2.5, 4))
+    kit.sculpt("Badan", bentuk, (50, 36), (300, 240), kain)
 
-    kit.sculpt("Badan", bentuk, (64, 34), (260, 170), kain)
-
-
-def muka(kit):
-    kulit = kit.painted("Kulit", rough=0.55, spots=0.35, scale=7, streak=0.5, bump=0.35, veins=0.9)
-    px, py, pz = KEPALA
-
-    def bentuk(u, v):
-        a, fi = math.tau * u, math.pi * (0.012 + 0.976 * v)
-        x, y, z = 0.34 * math.sin(fi) * math.cos(a), -0.52 * math.cos(fi), 0.42 * math.sin(fi) * math.sin(a)
-        x *= 1 - 0.38 * halus(-y, 0.05, 0.5)  # rahang sempit
-        warna, masuk = campur(KULIT, MEMAR, 0.6 * halus(acak(x, y, z, 4), 0, 0.5)), 0.0
-        if z < 0:
-            ax = abs(x)
-            mata = lekuk(ax, y, 0.135, 0.05, 0.10, 0.075)
-            alis = lekuk(ax, y, 0.13, 0.16, 0.17, 0.05)
-            pipi = lekuk(ax, y, 0.20, -0.21, 0.10, 0.15)
-            hidung = lekuk(x, y, 0, -0.02, 0.04, 0.14)
-            mulut = lekuk(x, y, 0.01, -0.31, 0.11, 0.035 + 0.02 * math.sin(x * 40))
-            masuk = 0.15 * math.sqrt(mata) + 0.14 * mulut ** 0.5 + 0.06 * pipi - 0.05 * alis - 0.07 * hidung
-            masuk += 0.007 * math.sin(y * 80 + 6 * acak(x, y, 0, 3)) * halus(y, 0.18, 0.26)  # kerut dahi
-            warna = campur(campur(campur(warna, MEMAR, 0.7 * pipi), GELAP, 1.6 * mata), GELAP, 2.5 * mulut)
-        return (px + x, py + y, pz + z + masuk + 0.01 * acak(x, y, z, 7)), warna
-
-    kit.sculpt("Muka", bentuk, (56, 44), (260, 220), kulit)
-    licin = kit.painted("Mata", rough=0.25, spots=0.0, bump=0.0)
-    for sisi, besar in ((-1, 0.022), (1, 0.034)):  # dua mata tidak kembar
-        cincin = [[(px + sisi * 0.13 + besar * math.sin(f) * math.cos(t), py + 0.045 + besar * math.sin(f) * math.sin(t), pz - 0.27 - besar * math.cos(f))
-                   for t in (math.tau * i / 10 for i in range(10))] for f in (math.pi * (0.05 + 0.9 * k / 6) for k in range(7))]
-        kit.loft("Mata", cincin, [(0.42, 0.40, 0.32, 1.0)] * 70, licin)
-
-
-def lengan(kit, sisi):
-    kulit = kit.painted("KulitTangan", rough=0.55, spots=0.45, scale=6, streak=0.4, bump=0.4, veins=0.9)
-    # (titik, jari-jari): siku dan pergelangan menonjol, di antaranya kurus.
-    jalur = [((0.36, 4.42, 0.03), 0.20), ((0.60, 4.05, 0.03), 0.15), ((0.72, 3.5, 0.1), 0.10), ((0.76, 3.0, 0.05), 0.115), ((0.70, 2.3, -0.35), 0.065), ((0.66, 1.95, -0.52), 0.08), ((0.65, 1.7, -0.6), 0.10)]
-
-    def di(t):
-        s = min(t * (len(jalur) - 1), len(jalur) - 1.001)
-        k, f = int(s), halus(s - int(s), 0, 1)
-        (p, r), (q, w) = jalur[k], jalur[k + 1]
-        return Vector(p).lerp(Vector(q), s - k), r + (w - r) * f
-
-    def bentuk(u, v):
-        # Ujung atas ditutup kubah, bukan dipotong rata: bahu yang terpotong terlihat seperti balok.
-        p, r = di(max(0.0, (v - 0.12) / 0.88))
-        kubah = min(1.0, v / 0.12) * math.pi / 2
-        naik, r = r * math.cos(kubah), r * max(0.05, math.sin(kubah))
-        a = math.tau * u
-        r *= 1 + 0.12 * acak(math.cos(a), math.sin(a), v * 8, 1.4)
-        return (sisi * (p.x + r * math.cos(a)), p.y + naik, p.z + r * (0.65 if v > 0.9 else 1) * math.sin(a)), campur(KULIT, MEMAR, 0.3 + 0.7 * v)
-
-    kit.sculpt("Lengan", bentuk, (12, 26), (80, 170), kulit)
-    for k, geser in enumerate((-0.075, -0.025, 0.025, 0.075)):  # empat jari berbuku, panjangnya beda
-        panjang = (0.62, 0.78, 0.74, 0.55)[k]
-        titik = [(sisi * (0.65 + geser * (1 + t)), 1.75 - panjang * t, -0.6 - 0.22 * math.sin(t * 2.6)) for t in (0, 0.35, 0.7, 1)]
-        kit.tube("Jari", titik, 0.026, kulit, sides=7, color=campur(MEMAR, GELAP, 0.4))
-    kit.tube("Jempol", [(sisi * 0.58, 1.85, -0.6), (sisi * 0.50, 1.6, -0.72), (sisi * 0.52, 1.4, -0.78)], 0.028, kulit, sides=7, color=MEMAR)
-
+def anggota(kit):
+    kulit = kit.painted("Kulit", rough=.5, spots=.4, scale=6, streak=.35, bump=.4, veins=.9)
+    kit.limb("Leher", [(.02, 4.16, -.42), (.05, 4.34, -.72), (.10, 4.50, -.95)], [.17, .14, .15], kulit, KULIT, (12, 8))
+    # kanan: meraih ke depan, telapak ke bawah
+    kit.limb("LenganKanan", [(.36, 4.08, -.24), (.60, 3.74, -.52), (.74, 3.42, -.95), (.66, 3.52, -1.45), (.56, 3.62, -1.95)], [.15, .115, .10, .088, .058], kulit, (KULIT, campur(KULIT, MEMAR, .4)), (11, 18), seed=3)
+    kit.hand((.56, 3.62, -1.95), (-.15, -.05, -1), (0, 1, -.1), size=1.12, curl=.35, spread=.9, side=1, skin=KULIT, nails=.5, seed=4)
+    # kiri: tergantung terlalu panjang, punggung tangannya ke depan
+    kit.limb("LenganKiri", [(-.36, 4.02, -.22), (-.64, 3.58, -.26), (-.78, 3.02, -.22), (-.80, 2.45, -.38), (-.76, 1.92, -.52)], [.15, .115, .10, .088, .058], kulit, (KULIT, campur(KULIT, MEMAR, .6)), (11, 18), seed=6)
+    kit.hand((-.76, 1.92, -.52), (.06, -1, -.12), (-.35, 0, -1), size=1.12, curl=.55, spread=.3, side=-1, skin=campur(KULIT, MEMAR, .25), nails=.5, seed=8)
 
 def rambut(kit):
-    r = random.Random(4)
-    bahan = kit.painted("Rambut", rough=0.7, spots=0.3, scale=20, streak=0.05, bump=0.9)
-    px, py, pz = KEPALA
-    for k in range(110):  # helai pipih dari ubun-ubun; di depan muka hampir semua dilewati, satu sisi tetap tertutup
-        a = math.tau * k / 110 + r.uniform(-0.03, 0.03)
-        if -math.sin(a) > 0.3 and -0.75 < math.cos(a) < 0.5 and r.random() < 0.9:
-            continue
-        panjang, ombak = r.uniform(1.3, 2.4), r.uniform(-0.12, 0.12)
-
-        def pusat(t, a=a, panjang=panjang, ombak=ombak):
-            turun = max(0.0, t - 0.3) / 0.7
-            f = (0.06 + 0.94 * min(1.0, t / 0.3)) * math.pi / 2
-            return (px + (0.40 * math.sin(f) + 0.10 * turun) * math.cos(a) + ombak * turun * math.sin(turun * 5),
-                    py + 0.58 * math.cos(f) - panjang * turun, pz + (0.49 * math.sin(f) + 0.06 * turun) * math.sin(a))
-
-        kit.blade("Helai", pusat, lambda t: 0.045 * (1 - 0.85 * t) + 0.004, 0.012, 10, bahan, color=(0.012, 0.011, 0.012))
-
+    r = random.Random(4); bahan = kit.painted("Rambut", rough=.45, spots=.2, scale=20, streak=.05, bump=.9); px, py, pz = KEPALA; px -= .01
+    for k in range(84):
+        a = math.tau * k / 84 + r.uniform(-.04, .04); depan = -math.sin(a)
+        if depan > .35 and -.80 < math.cos(a) < .62 and r.random() < .95: continue
+        panjang, ombak, ikal = r.uniform(1.0, 2.2), r.uniform(-.10, .10), r.uniform(0, 6)
+        def pusat(t, a=a, panjang=panjang, ombak=ombak, ikal=ikal):
+            j = max(0., t - .34) / .66; f = (.05 + .95 * min(1., t / .34)) * math.pi / 2
+            x, y, z = .405 * math.sin(f) * math.cos(a), .50 * math.cos(f), .05 + .455 * math.sin(f) * math.sin(a)
+            # kepala rebah: rambutnya jatuh lurus ke bumi, bukan ikut miring
+            c, s = math.cos(-.34), math.sin(-.34); x, y = x * c - y * s, x * s + y * c
+            return px + x + ombak * j * math.sin(j * 4 + ikal), py + y - panjang * j, pz + z + .04 * j * math.sin(j * 5 + ikal) + (.10 * j if math.sin(a) > 0 else -.02 * j)
+        kit.blade("Helai", pusat, lambda t: .060 * (1 - .8 * t) + .004, .012, 8, bahan, color=(.010, .009, .010))
 
 def build(kit):
-    badan(kit)
-    muka(kit)
-    lengan(kit, 1)
-    lengan(kit, -1)
+    badan(kit); anggota(kit)
+    kit.head(at=KEPALA, turn=(10, 6, -20), skin=KULIT, bruise=MEMAR, gaunt=1, jaw=.55, lids=(.75, .30), gaze=(0, 4), age=.7, seed=5)
     rambut(kit)
 ```

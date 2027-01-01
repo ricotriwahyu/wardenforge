@@ -1,0 +1,50 @@
+{
+  "name": "rumah-sakit-contoh",
+  "globIgnorePaths": [
+    "**/*.spec.luau",
+    "**/.gitkeep"
+  ],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      },
+      "Map": {
+        "$path": "generated/Map.model.json"
+      },
+      "Impor": {
+        "$path": "maps/imported"
+      }
+    },
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "DefaultListenerLocation": "Camera"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "LightingStyle": "Realistic",
+        "Technology": "Future",
+        "PrioritizeLightingQuality": true
+      }
+    }
+  }
+}

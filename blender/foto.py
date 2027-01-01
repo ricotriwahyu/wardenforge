@@ -3,12 +3,11 @@ Memotret map setinggi mata pemain, dengan lampu dan tulisan yang ada di berkasny
 tetapi cukup untuk melihat ruangan gelap, kosong, tertutup lemari, atau papan yang tidak terbaca.
 permintaan: { "maps": [berkas .model.json], "views": [{ name, from, to, fov, file }], "width", "height", "outdoor" }
 """
+import glob
 import json
 import math
 import os
 import sys
-import time
-from pathlib import Path
 
 import bpy
 import numpy as np
@@ -29,7 +28,7 @@ def linear(c):
 
 
 # ── Bahan ─────────────────────────────────────────────────────────────────────
-def bahan(jenis, warna):
+def bahan(jenis, warna, bening=0.0, kilap=0.0):
     m = bpy.data.materials.new(jenis)
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -49,11 +48,23 @@ def bahan(jenis, warna):
 
     c = (*linear(warna), 1)
     if jenis == "Neon":
-        l.new(baru("ShaderNodeEmission", {"Color": c, "Strength": 5.0}).outputs[0], keluar.inputs[0])
+        nyala = baru("ShaderNodeEmission", {"Color": c, "Strength": 5.0}).outputs[0]
+        if bening:
+            nyala = baru("ShaderNodeMixShader", {0: bening, 1: nyala, 2: baru("ShaderNodeBsdfTransparent").outputs[0]}).outputs[0]
+            m.surface_render_method = "BLENDED"
+        l.new(nyala, keluar.inputs[0])
+        return m
+    if jenis == "Glass" and kilap > 0.5:
+        # Cermin: di Roblox hanya memantulkan langit; di sini cukup terlihat dingin dan mengilap.
+        l.new(baru("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": 0.06, "Metallic": 1.0}).outputs[0], keluar.inputs[0])
         return m
     if jenis == "Glass":
         kaca = baru("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": 0.18, "Alpha": 0.3})
         l.new(kaca.outputs[0], keluar.inputs[0])
+        if kilap > 0.2 and not bening:
+            # Genangan dan layar mati: gelap dan mengilap, bukan kaca jendela.
+            kaca.inputs["Alpha"].default_value, kaca.inputs["Roughness"].default_value = 0.85, 0.12
+            kaca.inputs["Specular IOR Level"].default_value = 0.25
         m.surface_render_method = "BLENDED"
         return m
     letak = baru("ShaderNodeNewGeometry").outputs["Position"]
@@ -91,7 +102,9 @@ def bahan(jenis, warna):
         tinggi, kuat, kasar = derau(3.2, 10), 1.0, 0.95
         warnai = campur(tangga(derau(2.4, 9), 0.35, 0.7), gelap, c)
     timbul = baru("ShaderNodeBump", {"Height": tinggi, "Strength": kuat, "Distance": 0.03}).outputs[0]
-    p = baru("ShaderNodeBsdfPrincipled", {"Base Color": warnai, "Metallic": logam, "Normal": timbul, "Roughness": kasar})
+    p = baru("ShaderNodeBsdfPrincipled", {"Base Color": warnai, "Metallic": logam, "Normal": timbul, "Roughness": kasar, "Alpha": 1 - bening})
+    if bening:
+        m.surface_render_method = "BLENDED"
     l.new(p.outputs[0], keluar.inputs[0])
     return m
 
@@ -120,7 +133,7 @@ def bola(n=10):
 BENTUK = {"Cylinder": tabung(), "Ball": bola()}
 MUKA = {"Front": (0, 0, -1), "Back": (0, 0, 1), "Right": (1, 0, 0), "Left": (-1, 0, 0), "Top": (0, 1, 0), "Bottom": (0, -1, 0)}
 
-kelompok, lampu, tulisan = {}, [], []
+kelompok, lampu, tulisan, tempelan, berkas_cahaya = {}, [], [], [], []
 model = []
 
 
@@ -130,7 +143,7 @@ def cf(p):
     return Matrix(((*o[0], x[0]), (*o[1], x[1]), (*o[2], x[2]), (0, 0, 0, 1)))
 
 
-def telusuri(n, induk=None, gui=None):
+def telusuri(n, induk=None, gui=None, saudara=()):
     k, p = n.get("className"), n.get("properties") or {}
     if "CFrame" in p and "Size" in p:
         induk = (cf(p), p["Size"])
@@ -138,27 +151,29 @@ def telusuri(n, induk=None, gui=None):
         if n.get("name") == "ModelBlender" and nama:
             model.append((nama, *induk))
         tembus = p.get("Transparency", 0)
-        if tembus < 0.95:
+        if tembus < 0.95 or (tembus < 1 and p.get("Material") == "Neon"):
             b = BAJI if k == "WedgePart" else BAJI_SUDUT if k == "CornerWedgePart" else BENTUK.get(p.get("Shape"), KOTAK)
             jenis = p.get("Material", "SmoothPlastic")
-            if tembus > 0.35 and jenis != "Neon":
-                jenis = "Glass"
-            kunci = (jenis, tuple(p.get("Color", (.6, .6, .6))), p.get("CastShadow", True) is not False)
+            kunci = (jenis, tuple(p.get("Color", (.6, .6, .6))), p.get("CastShadow", True) is not False, round(tembus, 3), p.get("Reflectance", 0))
             kelompok.setdefault(kunci, []).append((induk[0] @ Matrix.Diagonal((*p["Size"], 1)), b))
     elif k in ("PointLight", "SpotLight", "SurfaceLight") and induk and p.get("Enabled", True):
         lampu.append((k, induk, p))
     elif k == "SurfaceGui":
         gui = p
+    elif k == "Decal" and induk and p.get("Texture"):
+        tempelan.append((induk, p))
+    elif k == "Beam" and induk:
+        berkas_cahaya.append((induk, saudara, n))
     elif k in ("TextLabel", "TextButton") and induk and gui is not None and p.get("Text"):
         tulisan.append((induk, gui, p))
     for c in n.get("children") or []:
-        telusuri(c, induk, gui)
+        telusuri(c, induk, gui, n.get("children") or [])
 
 
 for berkas in minta["maps"]:
     telusuri(json.load(open(berkas, encoding="utf8")))
 
-for (jenis, warna, bayang), isi in kelompok.items():
+for (jenis, warna, bayang, bening, kilap), isi in kelompok.items():
     t, f = [], []
     for m, (v, s) in isi:
         g = len(t)
@@ -166,7 +181,7 @@ for (jenis, warna, bayang), isi in kelompok.items():
         f += [tuple(g + i for i in x) for x in s]
     me = bpy.data.meshes.new(jenis)
     me.from_pydata(t, [], f)
-    me.materials.append(bahan(jenis, warna))
+    me.materials.append(bahan(jenis, warna, bening, kilap))
     me.update()
     o = bpy.data.objects.new(jenis, me)
     o.visible_shadow = bayang and jenis not in ("Neon", "Glass")
@@ -198,6 +213,130 @@ for nama, c, u in model:
         o = bpy.data.objects.new(nama, d)
         o.matrix_world = tempat @ m
         S.collection.objects.link(o)
+
+
+# ── Decal dan Beam: tekstur bawaan Roblox dibaca dari pemasangannya ───────────
+def berkas_tekstur(alamat):
+    if not alamat.startswith("rbxasset://"):
+        return None
+    akar = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Roblox", "Versions", "*", "content", alamat[11:])
+    return next(iter(sorted(glob.glob(akar))), None)
+
+
+gambar_tekstur = {}
+
+
+def tekstur(alamat):
+    if alamat not in gambar_tekstur:
+        berkas = berkas_tekstur(alamat)
+        if berkas:
+            g = bpy.data.images.load(berkas)
+        else:
+            # Roblox tidak terpasang di sini: titik lembut sebagai pengganti.
+            g = bpy.data.images.new("lembut", 64, 64, alpha=True)
+            y, x = np.mgrid[-1:1:64j, -1:1:64j]
+            a = np.clip(1 - np.hypot(x, y), 0, 1) ** 1.5
+            g.pixels.foreach_set(np.dstack((np.ones((64, 64, 3)), a)).astype("f4").ravel())
+        g.alpha_mode = "CHANNEL_PACKED"
+        gambar_tekstur[alamat] = g
+    return gambar_tekstur[alamat]
+
+
+bahan_tempel = {}
+
+
+def bahan_tekstur(alamat, warna, bening, menyala):
+    kunci = (alamat, tuple(warna), round(bening, 2), menyala)
+    if kunci in bahan_tempel:
+        return bahan_tempel[kunci]
+    m = bpy.data.materials.new("Tempel")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    keluar, g = n.new("ShaderNodeOutputMaterial"), n.new("ShaderNodeTexImage")
+    g.image, g.extension = tekstur(alamat), "CLIP"
+    kali, tembus = n.new("ShaderNodeMix"), n.new("ShaderNodeMath")
+    kali.data_type, kali.blend_type = "RGBA", "MULTIPLY"
+    kali.inputs[0].default_value, kali.inputs[7].default_value = 1, (*linear(warna), 1)
+    tembus.operation = "MULTIPLY"
+    tembus.inputs[1].default_value = 1 - bening
+    l.new(g.outputs[0], kali.inputs[6])
+    l.new(g.outputs[1], tembus.inputs[0])
+    if menyala:
+        pancar, jumlah = n.new("ShaderNodeEmission"), n.new("ShaderNodeAddShader")
+        l.new(kali.outputs[2], pancar.inputs[0])
+        l.new(tembus.outputs[0], pancar.inputs[1])
+        l.new(pancar.outputs[0], jumlah.inputs[0])
+        l.new(n.new("ShaderNodeBsdfTransparent").outputs[0], jumlah.inputs[1])
+        l.new(jumlah.outputs[0], keluar.inputs[0])
+    else:
+        p = n.new("ShaderNodeBsdfPrincipled")
+        p.inputs["Roughness"].default_value = 0.9
+        l.new(kali.outputs[2], p.inputs["Base Color"])
+        l.new(tembus.outputs[0], p.inputs["Alpha"])
+        l.new(p.outputs[0], keluar.inputs[0])
+    m.surface_render_method = "BLENDED"
+    bahan_tempel[kunci] = m
+    return m
+
+
+def lembar(nama, sudut, uv, m):
+    me = bpy.data.meshes.new(nama)
+    me.from_pydata(sudut, [], [tuple(range(i, i + 4)) for i in range(0, len(sudut), 4)])
+    lapis = me.uv_layers.new()
+    for i, x in enumerate(uv):
+        lapis.data[i].uv = x
+    me.materials.append(m)
+    o = bpy.data.objects.new(nama, me)
+    o.visible_shadow = False
+    S.collection.objects.link(o)
+    return o
+
+
+for (c, u), p in tempelan:
+    n = Vector(MUKA[p.get("Face", "Front")])
+    # Kanan dan atas gambar, dilihat dari luar muka itu.
+    atas = Vector((0, 1, 0)) if not abs(n.y) else Vector((0, 0, -1))
+    kanan = atas.cross(n)
+    pusat = Vector([n[i] * u[i] / 2 for i in range(3)])
+    lebar, tinggi = (sum(abs(s[i]) * u[i] for i in range(3)) / 2 for s in (kanan, atas))
+    sudut = [pusat + kanan * lebar * x + atas * tinggi * y for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    dunia = [titik(c @ x) for x in sudut]
+    tengah = sum(dunia, Vector()) / 4
+    o = lembar("Tempel", [x - tengah for x in dunia], [(0, 0), (1, 0), (1, 1), (0, 1)], bahan_tekstur(p["Texture"], p.get("Color3", (1, 1, 1)), p.get("Transparency", 0), False))
+    o.location = tengah
+
+sorot = []
+for (c, u), saudara, n in berkas_cahaya:
+    p, ujung = n["properties"], []
+    for k in ("Rojo_Target_Attachment0", "Rojo_Target_Attachment1"):
+        tujuan = (n.get("attributes") or {}).get(k)
+        a = next((x for x in saudara if (x.get("attributes") or {}).get("Rojo_Id") == tujuan), None)
+        if a:
+            ujung.append(titik(c @ Vector(a["properties"].get("Position", (0, 0, 0)))))
+    if len(ujung) < 2 or not p.get("Texture"):
+        continue
+    bening = [k["value"] for k in p.get("Transparency", {}).get("NumberSequence", {}).get("keypoints", [])] or [0]
+    warna = p.get("Color", {}).get("ColorSequence", {}).get("keypoints", [{"color": (1, 1, 1)}])[0]["color"]
+    panjang, ruas = (ujung[1] - ujung[0]).length, 12
+    sudut, uv = [], []
+    for i in range(ruas):
+        for f, s in ((i, -1), (i, 1), (i + 1, 1), (i + 1, -1)):
+            f /= ruas
+            w = (p.get("Width0", 1) * (1 - f) + p.get("Width1", 1) * f) / 2
+            sudut.append((s * w, f * panjang, 0))
+            uv.append((.5 + s / 2, f))
+    o = lembar("Berkas", sudut, uv, bahan_tekstur(p["Texture"], warna, sum(bening) / len(bening), True))
+    o.location = ujung[0]
+    sorot.append((o, ujung[0], (ujung[1] - ujung[0]).normalized()))
+
+
+def hadapkan(mata):
+    """Beam dengan FaceCamera berputar di sumbunya sendiri ke arah kamera."""
+    for o, pangkal, arah in sorot:
+        samping = arah.cross(mata - pangkal).normalized()
+        o.rotation_mode = "QUATERNION"
+        o.rotation_quaternion = Matrix((samping, arah, samping.cross(arah))).transposed().to_quaternion()
 
 
 def hadap(o, n):
@@ -291,7 +430,7 @@ for k, v in (("use_shadows", True), ("use_raytracing", True), ("shadow_pool_size
 S.view_settings.view_transform = "AgX"
 S.view_settings.look = "AgX - Medium High Contrast"
 r.image_settings.file_format = "JPEG"
-r.image_settings.quality = 88
+r.image_settings.quality = minta.get("quality", 88)
 kam = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
 S.collection.objects.link(kam)
 S.camera = kam
@@ -301,11 +440,14 @@ kam.data.clip_start, kam.data.sensor_fit = .05, "VERTICAL"
 hasil = []
 for v in minta["views"]:
     kam.location = titik(v["from"])
+    hadapkan(kam.location)
     kam.rotation_quaternion = (titik(v["to"]) - titik(v["from"])).to_track_quat("-Z", "Y")
     kam.data.angle_y = math.radians(v.get("fov", 70))
     S.view_settings.exposure = 3.0 if v["name"] == "udara" else 2.6
     r.filepath = v["file"]
     bpy.ops.render.render(write_still=True)
+    if not minta.get("measure", True):  # bingkai film: tidak perlu diukur
+        continue
     gambar = bpy.data.images.load(v["file"])
     a = np.empty(len(gambar.pixels), "f4")
     gambar.pixels.foreach_get(a)

@@ -4,6 +4,7 @@
 local Builder = require("../Builder")
 local Cari = require("../Cari")
 local Gedung = require("./Gedung")
+local Noda = require("./Noda")
 local Palette = require("../Palette")
 
 type B = Builder.Builder
@@ -33,46 +34,74 @@ function Rusak.sulur(b, spec, random)
 	Gedung.vines(b, -half, half, -high / 2, high / 2, spec.amount or 0.7, random)
 end
 
--- Cat mengelupas: tiap luka disusun dari baris-baris tipis yang tepinya bergerigi, jadi siluetnya utuh
--- dan tidak ada dua muka yang bertumpuk. Luka yang lebih dalam duduk di dalam luka pertama.
+-- Cat mengelupas: garis tepinya satu lengkung tak beraturan, diiris mendatar. Irisan yang lebarnya hampir sama
+-- digabung, jadi tepinya halus dengan part sedikit. Luka yang lebih dalam duduk di dalam luka pertama.
 function Rusak.catKelupas(b, spec, random)
-	local ROW = 0.24
 	local wide, high = spec.width or 6, spec.height or 5
 	local under, core = spec.color or "#77705f", "#54443a"
 	local count = math.max(1, math.floor(wide / 2.6))
 	local column = wide / count
-	for i = 1, count do
-		local rx = column * between(random, 0.3, 0.46)
-		local ry = high * between(random, 0.2, 0.46)
-		local cx = -wide / 2 + (i - 0.5) * column
-		local cy = between(random, -(high / 2 - ry), high / 2 - ry)
-		local rows = math.max(3, math.floor(ry * 2 / ROW))
-		local left, right = 0, 0
-		for row = 1, rows do
-			local y = cy - ry + (row - 0.5) * ROW
-			local round = math.sqrt(math.max(0.08, 1 - ((y - cy) / ry) ^ 2)) * rx
-			left = math.clamp(round + between(random, -0.3, 0.3) * rx, 0.12, column / 2 - 0.02)
-			right = math.clamp(round + between(random, -0.3, 0.3) * rx, 0.12, column / 2 - 0.02)
-			local paint = s(under, "Concrete", { canCollide = false, castShadow = false })
-			b:box("CatKelupas", cx - left, y - ROW / 2, -0.05, cx + right, y + ROW / 2, 0, paint)
-			local bulge = 1 - ((row / rows - 0.52) / 0.26) ^ 2
-			if bulge > 0 and rx > 0.8 then
-				local deep = s(core, "Brick", { canCollide = false, castShadow = false })
-				local inL, inR =
-					left * (0.12 + bulge * between(random, 0.15, 0.5)),
-					right * (0.12 + bulge * between(random, 0.15, 0.5))
-				b:box("CatKelupas", cx - inL, y - ROW / 2, -0.1, cx + inR, y + ROW / 2, -0.05, deep)
+	local paint = s(under, "Concrete", { canCollide = false, castShadow = false })
+	local deep = s(core, "Brick", { canCollide = false, castShadow = false })
+	local function wound(cx: number, cy: number, rx: number, ry: number, near: number, far: number, style: any)
+		local STEP, SNAP = 0.07, 0.09
+		local p1, p2, p3 = random() * 6.3, random() * 6.3, random() * 6.3
+		-- Jari-jari ke kiri (side -1) atau kanan pada ketinggian f (-1..1).
+		local function reach(f: number, side: number): number
+			local round = math.sqrt(math.max(0, 1 - f * f))
+			local a = f * 2.4 * side
+			local rough = 0.2 * math.sin(a * 2 + p1) + 0.14 * math.sin(a * 5 + p2) + 0.09 * math.sin(a * 11 + p3 + side)
+			return math.clamp(round * (0.86 + rough) * rx, 0, rx)
+		end
+		local rows = math.max(4, math.floor(ry * 2 / STEP))
+		local from, left, right = 0, -1, -1
+		local function slice(to: number)
+			if left + right > 0.12 then
+				local y0, y1 = cy - ry + from * STEP, cy - ry + to * STEP
+				b:box("CatKelupas", cx - left, y0, -far, cx + right, y1, -near, style)
 			end
 		end
+		for row = 0, rows - 1 do
+			local f = ((row + 0.5) * STEP - ry) / ry
+			local l, r = reach(f, -1), reach(f, 1)
+			if left < 0 or math.abs(l - left) > SNAP or math.abs(r - right) > SNAP then
+				if left >= 0 then
+					slice(row)
+				end
+				from, left, right = row, l, r
+			end
+		end
+		slice(rows)
+	end
+	for i = 1, count do
+		local rx = math.min(column * between(random, 0.34, 0.5), column / 2 - 0.02)
+		local ry = high * between(random, 0.22, 0.48)
+		local cx = -wide / 2 + (i - 0.5) * column
+		local cy = between(random, -(high / 2 - ry), high / 2 - ry)
+		wound(cx, cy, rx, ry, 0, 0.05, paint)
+		if rx > 0.8 then
+			wound(
+				cx + between(random, -0.1, 0.1) * rx,
+				cy + between(random, -0.15, 0.15) * ry,
+				rx * 0.55,
+				ry * between(random, 0.35, 0.55),
+				0.05,
+				0.1,
+				deep
+			)
+		end
+		-- Kotoran yang menempel di plester terbuka membuat tepinya tidak tegas.
+		Noda.cap(b, "wall", Noda.TEX.asap, cx, cy, rx * 2.9, ry * 2.7, random() * 360, 0.108, "#2b251b", 0)
+		Noda.cap(b, "wall", Noda.TEX.urat, cx, cy, rx * 1.8, ry * 1.8, random() * 360, 0.112, "#6a6252", 0.35)
 		-- Kulit cat yang masih menggantung di tepi luka.
-		for _ = 1, 2 do
+		for _ = 1, 3 do
 			local side = if random() < 0.5 then -1 else 1
 			b:add(
 				"CatGulung",
-				"Block",
-				v(cx + side * rx * 0.8, cy + between(random, -0.5, 0.6) * ry, -0.11),
-				v(between(random, 0.14, 0.3), between(random, 0.3, 0.7), 0.05),
-				v(between(random, 14, 24), side * between(random, 6, 20), between(random, -14, 14)),
+				"Wedge",
+				v(cx + side * rx * 0.8, cy + between(random, -0.6, 0.6) * ry, -0.12),
+				v(0.05, between(random, 0.3, 0.75), between(random, 0.16, 0.36)),
+				v(between(random, 10, 20), 90 + side * between(random, 8, 24), between(random, -14, 14)),
 				s("#a59f8c", "Plaster", { canCollide = false })
 			)
 		end

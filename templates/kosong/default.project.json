@@ -43,7 +43,8 @@
       "$properties": {
         "LightingStyle": "Realistic",
         "Technology": "Future",
-        "PrioritizeLightingQuality": true
+        "PrioritizeLightingQuality": true,
+        "GlobalShadows": true
       }
     }
   }

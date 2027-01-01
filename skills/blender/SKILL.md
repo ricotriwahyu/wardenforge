@@ -12,7 +12,8 @@ folder MCP ini, sekitar 400 MB, tanpa menyentuh Blender yang sudah ada. Tanpa Bl
 
 ## Alur
 1. Tulis `models/<nama>.py` berisi `def build(kit):`. Fungsi bersama taruh di `models/_<nama>.py`.
-2. `model_build` dengan `texture: 512` untuk draf. Gambarnya memuat empat sudut: serong, depan, dekat, belakang. Lihat semuanya, perbaiki, ulangi.
+2. `model_build` dengan `texture: 512` untuk draf. Gambarnya memuat empat sudut: serong, depan, dekat, belakang;
+   makhluk dan benda tinggi ditambah dua foto gelap (senter dekat, ujung lorong). Lihat semuanya, perbaiki, ulangi.
 3. `texture: 1024` untuk hasil akhir. Di bawah 20.000 segitiga per model.
 4. `project_build { preview_models: true }` membuat place `-pratinjau.rbxl` yang menampilkan modelnya di Studio **tanpa mengunggah**.
    `studio_model` menaruh satu model di place yang sedang terbuka, `over` untuk membandingkan dengan versi part-nya.
@@ -25,7 +26,8 @@ folder MCP ini, sekitar 400 MB, tanpa menyentuh Blender yang sudah ada. Tanpa Bl
 { "type": "small_model", "model": "botol_obat", "at": [4.6, 12.4], "scale": 0.8 }
 ```
 Di layout, bersama potongan lain (`build-map`). Ukurannya dibaca dari modelnya, jadi `model_build` dulu. `map_photo` menampilkan bentuk
-aslinya. Di game, panggil `ModelMap.mulai()` di klien. Pilih 3 sampai 6 benda yang paling dekat dengan mata dan paling penting untuk
+aslinya. Di game, panggil `ModelMap.mulai()` di klien. Catatan, lampu, dan buku berdiri di puncak modelnya; untuk kursi dan ranjang isi `"top"` dengan tinggi
+dudukan atau kasurnya. Tirai model di jendela: `"over": true`. Pilih 3 sampai 6 benda yang paling dekat dengan mata dan paling penting untuk
 cerita, bukan semuanya; pakai ulang modelnya dengan `yaw` dan `scale` berbeda.
 Yang layak: benda 1.5 stud atau lebih yang tampak di foto ruangannya, menggantikan potongan bawaan (mesin, ranjang, kursi roda, meja).
 Gembok atau kancing tidak mengubah apa pun. Benda besar sekitar 3.000 sampai 10.000 segitiga; di bawah 2.000 biasanya masih berupa balok.
@@ -45,6 +47,8 @@ def build(kit):
 ```
 - `sculpt`: versi rapat hanya dipakai saat bake; kerut, urat, dan gigi masuk ke normal map.
 - `loft`, `mesh`: untuk bentuk yang tidak bulat.
+- `head`, `hand`, `limb`: kepala, tangan, dan lengan atau kaki yang sudah dipahat; lihat part `makhluk`.
+- `kit.detail = 2`: jatah tekstur lebih besar untuk bagian berikutnya; kembalikan ke 1 sesudahnya.
 - `kit.floating = True`: benda yang memang tidak menyentuh lantai.
 - Satuan stud, lantai di Y 0, depan ke -Z.
 - `kit.rig(tulang, kulit)`: rangka supaya mesh melengkung, bukan patah di sambungan.

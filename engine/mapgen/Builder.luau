@@ -83,6 +83,15 @@ local function rotation(rx: number, ry: number, rz: number): (vector, vector, ve
 		vector.create(sy, -cy * sx, cx * cy)
 end
 
+-- Tinggi benda sesudah diputar; silinder tegak setinggi sumbu X-nya.
+function Builder.tall(shape: string, size: vector, angles: vector): number
+	if shape == "Ball" then
+		return size.y
+	end
+	local r, u, b = rotation(angles.x, angles.y, angles.z)
+	return math.abs(r.y) * size.x + math.abs(u.y) * size.y + math.abs(b.y) * size.z
+end
+
 function Builder.new(): Builder
 	return setmetatable(
 		{ pieces = {}, groups = {}, targets = {}, problems = {}, placed = {}, frame = WORLD, group = "" },

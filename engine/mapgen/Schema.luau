@@ -33,6 +33,9 @@ local FACING: { [string]: number } = { N = 0, W = 90, S = 180, E = 270 }
 local SHAPES = { Block = true, Wedge = true, CornerWedge = true, Cylinder = true, Ball = true }
 local FACES = { Front = true, Back = true, Left = true, Right = true, Top = true, Bottom = true }
 local NUMBERS = { "y", "height", "depth", "drop", "tilt", "count", "spread", "rise", "fill", "range", "brightness" }
+local PAIR = { rug = 1, floor_crack = 0.5, broken_tiles = 0.5, moss = 0.5, dust = 0.5 } -- size = [lebar, dalam]
+local SINGLE =
+	{ puddle = 1, cobweb = 0.2, ceiling_stain = 0.2, burn_mark = 0.2, leak = 0.2, footprints = 0.2, handprints = 0.2 }
 local KEYS = {
 	name = true,
 	seed = true,
@@ -225,6 +228,9 @@ function Schema.check(raw: any): { string }
 			if piece.scale ~= nil then
 				positive(`{path}.scale`, piece.scale, 0.05)
 			end
+			if piece.top ~= nil then
+				positive(`{path}.top`, piece.top, 0.05)
+			end
 		end
 		if entry.needsId then
 			unique(path, piece.id)
@@ -273,13 +279,14 @@ function Schema.check(raw: any): { string }
 		if piece.type ~= "house" then
 			look(path, { color = piece.color })
 		end
-		if piece.type == "rug" and piece.size ~= nil and numbers(`{path}.size`, piece.size, 2) then
-			if piece.size[1] < 1 or piece.size[2] < 1 then
-				fail(`{path}.size`, "min [1, 1]")
+		local pair, single = PAIR[piece.type], SINGLE[piece.type]
+		if pair and piece.size ~= nil and numbers(`{path}.size`, piece.size, 2) then
+			if piece.size[1] < pair or piece.size[2] < pair then
+				fail(`{path}.size`, `min [{pair}, {pair}]`)
 			end
 		end
-		if piece.type == "puddle" and piece.size ~= nil then
-			positive(`{path}.size`, piece.size, 1)
+		if single and piece.size ~= nil then
+			positive(`{path}.size`, piece.size, single)
 		end
 		if piece.type == "porch" and piece.roof ~= nil and Palette.atap[piece.roof] == nil then
 			fail(`{path}.roof`, '"genteng" or "seng"')
@@ -431,6 +438,9 @@ function Schema.check(raw: any): { string }
 				numbers(`{openPath}.at`, opening.at, 2)
 				if opening.along ~= "x" and opening.along ~= "z" then
 					fail(`{openPath}.along`, '"x" or "z": the axis the wall runs along')
+				end
+				if opening.broken ~= nil and type(opening.broken) ~= "boolean" then
+					fail(`{openPath}.broken`, "true or false: only jagged glass left in the frame")
 				end
 				positive(`{openPath}.width`, opening.width, if kind == "doors" then 3 else 0.5)
 				if positive(`{openPath}.height`, opening.height, if kind == "doors" then 6 else 0.5) and tall then

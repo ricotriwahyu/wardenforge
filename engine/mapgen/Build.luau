@@ -246,7 +246,8 @@ local function freeParts(b: B, list: { any })
 		local x, y, z = part.position[1], part.position[2], part.position[3]
 		if part.on then
 			-- Berdiri di atas apa pun yang ada di bawahnya: meja, lantai, atau tanah.
-			y = Cari.surface(b.pieces, x, z, -4, math.max(y, REACH)) + size.y / 2
+			y = Cari.surface(b.pieces, x, z, -4, math.max(y, REACH))
+				+ Builder.tall(part.shape or "Block", size, vector.create(r[1], r[2], r[3])) / 2
 		end
 		local children = {}
 		if part.text then
@@ -340,8 +341,9 @@ end
 -- Mengembalikan tempat barunya, atau alasan ia tidak bisa dipasang.
 local function onWall(b: B, spec: any, entry: any, floor: number): ({ at: { number }, yaw: number }?, string?)
 	local extent = entry.extent :: { number }
+	local over = entry.over == true or spec.over == true
 	local wide, high = spec.width or extent[1], spec.height or extent[2]
-	if entry.over then
+	if over then
 		-- Yang menutup bukaan bertumpu pada tembok di sekelilingnya.
 		wide, high = wide + 0.7, high + 0.7
 	elseif extent[1] == 0 then
@@ -357,13 +359,8 @@ local function onWall(b: B, spec: any, entry: any, floor: number): ({ at: { numb
 		for _, u in { -0.5, 0, 0.5 } do
 			for _, w in { -0.5, 0, 0.5 } do
 				local from = vector.create(spec.at[1], y + w * high, spec.at[2]) + right * (u * wide) - back * 1.5
-				local d = Cari.ray(
-					b.pieces,
-					from,
-					back,
-					3.6,
-					if entry.over or extent[1] == 0 then Cari.wall else Cari.wallOrFrame
-				)
+				local d =
+					Cari.ray(b.pieces, from, back, 3.6, if over or extent[1] == 0 then Cari.wall else Cari.wallOrFrame)
 				if d then
 					table.insert(distances, d)
 				else
@@ -380,7 +377,7 @@ local function onWall(b: B, spec: any, entry: any, floor: number): ({ at: { numb
 			flat = flat and d - near < 0.3
 		end
 		if best == nil or math.abs(near - 1.5) < math.abs(best - 1.5) then
-			best, bestYaw, whole = near, yaw, flat or entry.over == true or extent[1] == 0
+			best, bestYaw, whole = near, yaw, flat or over or extent[1] == 0
 		end
 	end
 	if best == nil then
@@ -431,6 +428,8 @@ local function skirting(b: B)
 	for i, piece in b.pieces do
 		if piece.record.name == "Plin" then
 			strips[i] = true
+		elseif piece.style.extra and piece.style.extra.CanQuery == false then
+			continue -- noda tidak memotong plin
 		elseif not string.match(piece.group, "^Bangunan") and not string.match(piece.group, "^Lahan") then
 			table.insert(others, Solid.fromRecord(piece.record, i))
 		end
@@ -567,6 +566,12 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 			end
 		end
 	end
+	local function movable(builder: Builder.Builder, name: string): { { string } }
+		local group: any = builder.groups[name] or {}
+		local tags = table.clone(group.tags or {})
+		builder.groups[name] = { tags = tags, attributes = group.attributes }
+		return { tags }
+	end
 	local function place(i: number, spec: any)
 		local entry = Pieces[spec.type]
 		local label = spec.id or `{spec.type}{i}`
@@ -581,7 +586,8 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 			at, yaw = spot.at, spot.yaw
 			y = floor + (if (entry.extent :: { number })[1] == 0 then 0 else spec.y or entry.y or 5)
 		elseif entry.mount == "ceiling" then
-			local up = Cari.ray(b.pieces, vector.create(at[1], y + 3, at[2]), vector.create(0, 1, 0), 40, Cari.overhead)
+			local pick = if entry.hole then Cari.overheadOrHole else Cari.overhead
+			local up = Cari.ray(b.pieces, vector.create(at[1], y + 3, at[2]), vector.create(0, 1, 0), 40, pick)
 			if up == nil then
 				table.insert(b.problems, `ceiling: {label} at ({at[1]}, {at[2]}) has nothing above it to hang from`)
 				return
@@ -589,6 +595,9 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 			y += 3 + up
 		elseif entry.mount == "small" and spec.y == nil then
 			y = Cari.surface(b.pieces, at[1], at[2], floor, floor + REACH)
+		elseif entry.surface and entry.mount == nil then
+			-- Noda tipis naik ke permukaan jalan; tanpa ini ia terkubur di bawah aspalnya.
+			y = Cari.surface(b.pieces, at[1], at[2], floor, floor + 0.3)
 		elseif spec.type == "door" then
 			local opening = doorway(layout, at)
 			if opening then
@@ -626,7 +635,13 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 				end
 				entry.build(b, spec, random)
 			end, y)
-			if floor > 0 and entry.mount == nil and spec.type ~= "door" and not spec.overlaps then
+			if entry.moves then
+				-- Tag saja: tanpa modul SetHidup bendanya diam seperti biasa.
+				for _, group in movable(b, `{container}/{label}`) do
+					table.insert(group, entry.moves)
+				end
+			end
+			if floor > 0 and entry.mount == nil and not entry.surface and spec.type ~= "door" and not spec.overlaps then
 				settle(first, yaw)
 			end
 		end)

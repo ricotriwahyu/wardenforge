@@ -49,7 +49,9 @@ end
 -- Penggalan yang memberi huruf terbesar pada papan seluas `width` x `height`.
 function Tulisan.fit(text: string, width: number, height: number): Fit
 	local best: Fit = { text = text, letter = 0 }
-	for limit = longest(string.split(text, "\n")), 4, -1 do
+	-- Tulisan pendek ("WC", "4") tetap diukur sekali.
+	local most = longest(string.split(text, "\n"))
+	for limit = most, math.min(4, most), -1 do
 		local lines = wrap(text, limit)
 		local letter = math.min(height * ROOM / (#lines * LINE), width * ROOM / (longest(lines) * WIDE))
 		if letter > best.letter + 1e-6 then
@@ -86,8 +88,9 @@ function Tulisan.gui(text: string, o: Options): any
 				className = "TextLabel",
 				properties = {
 					Text = fit.text,
+					-- Keduanya harus menyala: TextWrapped yang mati atau tidak ditulis ikut mematikan TextScaled di Studio.
 					TextScaled = true,
-					TextWrapped = false,
+					TextWrapped = true,
 					TextColor3 = rgb(o.color or "#dbd1b3"),
 					Font = o.font or "PatrickHand",
 					BackgroundTransparency = 1,

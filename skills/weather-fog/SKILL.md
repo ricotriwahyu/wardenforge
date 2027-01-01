@@ -4,7 +4,21 @@ description: hujan, petir, dan kabut yang menebal pelan sepanjang malam tanpa me
 ---
 # weather-fog
 
-Contoh jalan: `projects/kursi-turun-lengkap/src/client/Cuaca.luau` dan `src/server/Badai.luau` (murni, ada tesnya).
+Kode siap pakai:
+- `Cuaca.luau` (klien): hujan yang berhenti di atap, kabut luar dan kabut lantai, asap, kilat dengan batangnya, guntur menyusul, suara hujan
+  yang mengecil di dalam gedung. Tidak terikat game mana pun.
+- `Badai.luau` (server, ada tesnya): kapan dan sejauh apa petir menyambar.
+
+```lua
+Cuaca.mulai({ ruang = { { x1, z1, x2, z2 } } }) -- kotak tiap ruangan, sekali saja
+Cuaca.ingat()                                   -- sesudah Lighting diatur; kilat kembali ke terang ini
+Cuaca.atur(1, 0.75)                             -- hujan, kabut (0..1); berubah pelan. true di akhir = seketika
+Cuaca.asap(Vector3.new(-14, 11, -24), 3)        -- titik dan besarnya
+Cuaca.petir(0.1, math.rad(135))                 -- jarak 0..1 dan arahnya; di bawah 0.4 batangnya terlihat
+```
+
+Kabut yang pas dari rekaman Studio: 0,75 di halaman, 0,9 di lorong panjang, 0,4 di kamar. Di atas 0,7 di kamar, dindingnya memutih
+dan noda serta relief model hilang. Kodenya menganggap lantai dasar di Y 0 sampai 1,4; ubah angka itu kalau tanahnya lebih tinggi.
 
 ## Kabut yang terlihat sebagai kabut
 Kabut gelap di malam hari tidak terbaca sebagai kabut, hanya sebagai gelap. Tiga lapis:
@@ -29,6 +43,7 @@ Server menentukan waktu dan jaraknya supaya semua melihat kilat yang sama. Guntu
 guntur dekat, langkah pemain sulit didengar monster: petir jadi kesempatan lari. Jangan ada petir saat pemain harus mendengarkan.
 
 ## Checklist uji
+- [ ] Kilat paling banyak dua kedipan per sambaran (aman untuk yang peka cahaya).
 - [ ] Tangkapan layar di luar, koridor, kelas, dan kebun, masing-masing 5 detik sesudah tiba.
 - [ ] Berdiri di bawah atap: tidak ada butir yang jatuh di dalam.
 - [ ] Tulisan yang harus dibaca tetap terbaca pada kabut paling tebal, dari jarak baca biasa.

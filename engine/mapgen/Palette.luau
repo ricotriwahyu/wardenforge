@@ -49,6 +49,8 @@ local function rgb(hex: string): { number }
 	return out
 end
 
+Palette.rgb = rgb
+
 function Palette.point(color: string, range: number, brightness: number, enabled: boolean): any
 	return {
 		name = "Cahaya",

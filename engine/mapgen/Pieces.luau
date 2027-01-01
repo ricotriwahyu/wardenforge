@@ -3,10 +3,12 @@
 
 local Builder = require("./Builder")
 local Gardu = require("./pieces/Gardu")
+local Horor = require("./pieces/Horor")
 local Isi = require("./pieces/Isi")
 local Lantai = require("./pieces/Lantai")
 local Luar = require("./pieces/Luar")
 local ModelJadi = require("./pieces/ModelJadi")
+local Noda = require("./pieces/Noda")
 local Perabot = require("./pieces/Perabot")
 local Properti = require("./pieces/Properti")
 local Rusak = require("./pieces/Rusak")
@@ -16,11 +18,14 @@ export type Entry = {
 	about: string,
 	params: { [string]: string },
 	needsId: boolean?,
+	surface: boolean?, -- lapisan di permukaan atau serpihan: boleh menyentuh benda lain, tidak digeser dari tembok
+	moves: string?, -- tag Model-nya: modul SetHidup menggerakkannya saat permainan berjalan
 	-- Cara benda dipasang. "wall": menempel ke tembok terdekat, `y` = tinggi tengahnya di atas lantai.
 	-- "ceiling": menggantung di plafon. "small": naik ke atas meja kalau ada meja di bawahnya.
 	mount: string?,
 	y: number?, -- tinggi bawaan untuk "wall"
 	extent: { number }?, -- [lebar, tinggi] bawaan untuk "wall"
+	hole: boolean?, -- untuk "ceiling": boleh juga di bawah plafon yang jebol
 	over: boolean?, -- memang dipasang di atas bukaan (tirai, papan palang)
 	readable: boolean?, -- papan atau kertas: dinasihati kalau kosong
 	build: (b: Builder.Builder, spec: any, random: () -> number) -> (),
@@ -31,11 +36,14 @@ local I = Perabot :: any
 local N = Isi :: any
 local L = Luar :: any
 local K = Rusak :: any
+local H = Horor :: any
+local D = Noda :: any
 
 local MODEL = {
 	model = "name of a model already built with model_build",
 	scale = "default 1",
 	solid = "false = players walk through it",
+	top = "height in the model where small things stand, like a seat or mattress; default its highest point",
 }
 
 local Pieces: { [string]: Entry } = {
@@ -46,7 +54,12 @@ local Pieces: { [string]: Entry } = {
 	},
 	wall_model = {
 		about = "A Blender model hung on the nearest wall; its back (+Z) must be flat. y = its middle above the floor.",
-		params = MODEL,
+		params = {
+			model = MODEL.model,
+			scale = MODEL.scale,
+			solid = MODEL.solid,
+			over = "true = it hangs over a window or door, like a curtain",
+		},
 		mount = "wall",
 		y = 5,
 		extent = { 2, 3 },
@@ -183,6 +196,7 @@ local Pieces: { [string]: Entry } = {
 		y = 5.4,
 		extent = { 4, 4.5 },
 		over = true,
+		moves = "Tirai",
 		build = N.tirai,
 	},
 	wall_shelf = {
@@ -223,6 +237,7 @@ local Pieces: { [string]: Entry } = {
 		about = "Four blades, hangs 1.5 below the ceiling.",
 		params = { broken = "true = one blade missing" },
 		mount = "ceiling",
+		moves = "Kipas",
 		build = N.kipas,
 	},
 	hanging_lamp = {
@@ -237,6 +252,7 @@ local Pieces: { [string]: Entry } = {
 			lit = "false = dead lamp",
 		},
 		mount = "ceiling",
+		moves = "Ayun",
 		build = N.lampuGantung,
 	},
 	hanging_sign = {
@@ -250,6 +266,7 @@ local Pieces: { [string]: Entry } = {
 		},
 		mount = "ceiling",
 		readable = true,
+		moves = "Ayun",
 		build = N.papanGantung,
 	},
 	chair = {
@@ -553,7 +570,10 @@ local Pieces: { [string]: Entry } = {
 	puddle = {
 		about = "Reflecting puddle.",
 		params = { size = "width, default 4" },
-		build = L.genangan,
+		surface = true,
+		build = function(b, spec)
+			H.genangan(b, spec)
+		end,
 	},
 	vines = {
 		about = "Creeper hanging down a wall.",
@@ -619,6 +639,233 @@ local Pieces: { [string]: Entry } = {
 		about = "Drip stand with a bag, 6 tall.",
 		params = {},
 		build = K.tiangInfus,
+	},
+	-- Kerusakan permukaan dan perlengkapan seram (pieces/Horor.luau dan pieces/Noda.luau).
+	crack = {
+		about = "Branching crack running down a wall, with plaster chips along it.",
+		params = { width = "default 5", height = "default 6", color = "#rrggbb", under = "#rrggbb chipped plaster" },
+		mount = "wall",
+		surface = true,
+		y = 5,
+		extent = { 5, 6 },
+		build = D.retak,
+	},
+	floor_crack = {
+		about = "Cracks spreading over the floor from one point.",
+		params = { size = "[width, depth], default [7, 7]", color = "#rrggbb", under = "#rrggbb" },
+		surface = true,
+		build = D.retakLantai,
+	},
+	broken_tiles = {
+		about = "Patch of floor where tiles are missing, loose or in pieces. Players walk over it.",
+		params = { size = "[width, depth], default [6, 5]", color = "#rrggbb, use the floor color" },
+		surface = true,
+		build = H.ubinPecah,
+	},
+	broken_glass = {
+		about = 'Glass shards on the floor; put it under a window with "broken": true.',
+		params = { count = "4 to 60, default 26", spread = "radius, default 2.4" },
+		surface = true,
+		build = H.kacaPecah,
+	},
+	mold = {
+		about = "Black and olive mould growing up from the bottom of a wall. For damp rooms: bathroom, morgue, basement.",
+		params = { width = "default 5", height = "default 4", amount = "0 to 1, default 0.6" },
+		mount = "wall",
+		surface = true,
+		y = 2.4,
+		extent = { 5, 4 },
+		build = D.jamur,
+	},
+	water_stain = {
+		about = "Brown streaks where water ran down a wall. Put its top at the ceiling or under a window.",
+		params = { width = "default 4", height = "default 6", color = "#rrggbb" },
+		mount = "wall",
+		surface = true,
+		y = 7,
+		extent = { 4, 6 },
+		build = D.nodaAir,
+	},
+	ceiling_stain = {
+		about = "Damp stain on the ceiling.",
+		params = { size = "default 5", color = "#rrggbb" },
+		mount = "ceiling",
+		surface = true,
+		build = D.nodaPlafon,
+	},
+	scorch = {
+		about = "Soot of a fire that climbed a wall. y = its middle; default reaches the floor.",
+		params = { width = "default 4", height = "default 7" },
+		mount = "wall",
+		surface = true,
+		y = 3.6,
+		extent = { 4, 7 },
+		build = D.gosong,
+	},
+	burn_mark = {
+		about = "Burnt circle on the floor with charred sticks.",
+		params = { size = "default 4.5" },
+		surface = true,
+		build = D.bekasApi,
+	},
+	moss = {
+		about = "Moss on the floor or ground.",
+		params = { size = "[width, depth], default [4, 4]", amount = "0 to 1, default 0.6" },
+		surface = true,
+		build = D.lumut,
+	},
+	wall_moss = {
+		about = "Moss climbing from the foot of a wall.",
+		params = { width = "default 5", height = "default 3", amount = "0 to 1, default 0.6" },
+		mount = "wall",
+		surface = true,
+		y = 1.6,
+		extent = { 5, 3 },
+		build = D.lumutDinding,
+	},
+	dust = {
+		about = "Pale film of dust on the floor.",
+		params = { size = "[width, depth], default [5, 4]", color = "#rrggbb" },
+		surface = true,
+		build = D.debu,
+	},
+	grime = {
+		about = "Dirt along the foot of a wall; give it the full width of the wall, it leaves doorways free. y is ignored.",
+		params = { width = "default 10", height = "default 2.4", color = "#rrggbb" },
+		mount = "wall",
+		surface = true,
+		y = 0,
+		extent = { 0, 0 },
+		build = D.kotor,
+	},
+	footprints = {
+		about = "Footprints walking toward `facing`. Mud, dust or water, never red.",
+		params = {
+			length = "default 9",
+			size = "1 = adult, 0.6 = child",
+			bare = "true = bare feet with toes",
+			climb = "true or height: they reach the wall ahead and go on up it",
+			stop = "true = two feet side by side, then nothing",
+			fade = "false = equally strong to the end",
+			color = "#rrggbb",
+		},
+		surface = true,
+		build = D.jejak,
+	},
+	handprints = {
+		about = "Sooty handprints on a wall.",
+		params = {
+			width = "default 3",
+			height = "default 3",
+			count = "1 to 16, default 4",
+			size = "1 = adult, 0.6 = child",
+			drag = "true = fingers dragged down",
+			color = "#rrggbb",
+		},
+		mount = "wall",
+		surface = true,
+		y = 4.4,
+		extent = { 3, 3 },
+		build = D.telapak,
+	},
+	scratches = {
+		about = "Claw marks: sets of four curved grooves in the plaster.",
+		params = {
+			width = "default 2.6",
+			height = "default 3.6",
+			count = "sets, 1 to 6, default 2",
+			under = "#rrggbb torn plaster",
+		},
+		mount = "wall",
+		surface = true,
+		y = 4.6,
+		extent = { 2.6, 3.6 },
+		build = D.cakaran,
+	},
+	cobweb = {
+		about = "Web across the nearest corner of two walls and the ceiling. Put it within a few studs of that corner.",
+		params = { size = "default 2.6" },
+		mount = "wall",
+		surface = true,
+		y = 6,
+		extent = { 0.4, 0.4 },
+		build = H.jaring,
+	},
+	leaves = {
+		about = "Dry leaves blown in through a door, window or hole.",
+		params = { count = "6 to 80, default 34", spread = "radius, default 2.6" },
+		surface = true,
+		build = H.daun,
+	},
+	mirror = {
+		about = "Old mirror with black spots around its edge.",
+		params = {
+			width = "default 2.6",
+			height = "default 4",
+			cracked = "true = broken from one point",
+			color = "#rrggbb frame",
+		},
+		mount = "wall",
+		y = 5.4,
+		extent = { 3, 4.4 },
+		build = H.cermin,
+	},
+	television = {
+		about = "Tube television, 3 x 2; stands on a table or the floor. On: static, lights the room.",
+		params = { on = "false = dark screen", brightness = "default 1.6", range = "studs", color = "#rrggbb" },
+		mount = "small",
+		build = H.televisi,
+	},
+	chains = {
+		about = "Chains hanging from the ceiling, a hook on the first.",
+		params = {
+			count = "1 to 6, default 1",
+			drop = "length, default 4",
+			hook = "false = no hook",
+			color = "#rrggbb",
+		},
+		mount = "ceiling",
+		moves = "Ayun",
+		build = H.rantai,
+	},
+	lockers = {
+		about = "Row of metal lockers, 1.5 wide each and 1.5 deep, back at the given point.",
+		params = {
+			count = "1 to 12, default 4",
+			open = "number or list of numbers of the open doors",
+			first = "number on the first door, default 1",
+			height = "default 6.6",
+			color = "#rrggbb",
+		},
+		build = H.loker,
+	},
+	hanging_cable = {
+		about = "Torn cables hanging out of the ceiling.",
+		params = { count = "1 to 10, default 4", drop = "length, default 3.5", spark = "true = one end sparks" },
+		mount = "ceiling",
+		hole = true,
+		surface = true,
+		build = H.kabelPutus,
+	},
+	light_shaft = {
+		about = "Visible beam of light falling from a ceiling hole or a high opening, with its light. Use 1 or 2 in a map.",
+		params = {
+			width = "default 2.6",
+			lean = "studs it slants toward `facing`, default 2.5",
+			brightness = "default 2.2",
+			color = "#rrggbb",
+		},
+		mount = "ceiling",
+		hole = true,
+		surface = true,
+		build = H.berkas,
+	},
+	leak = {
+		about = "Leaking ceiling: stain above, drops, puddle on the floor below.",
+		params = { size = "default 3.4", puddle = "false = no puddle" },
+		mount = "ceiling",
+		surface = true,
+		build = H.bocor,
 	},
 }
 

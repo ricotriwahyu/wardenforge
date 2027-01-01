@@ -30,7 +30,7 @@ Map ditulis sebagai layout JSON. `map_build` mengubahnya jadi part, mengauditnya
 | Tembok polos | tidak ada yang lebih dari 9 stud |
 | Cerita | tiap ruangan punya `story` dan bendanya benar-benar ada |
 | Cahaya | tiap ruangan punya sumber cahaya; terang rata-rata foto 35-80 dari 255 |
-| Kerusakan (horor) | 2 jenis atau lebih di TIAP ruangan: `peeling`, `debris`, `fallen_panels`, `papers`, `vines`, `hose`, `lumber` |
+| Kerusakan (horor) | 3 jenis atau lebih di TIAP ruangan dengan satu sebab yang jelas (bocor, runtuh, terbakar, ditinggal): `grime`, `peeling`, `crack`, `leak`, `mold`, `cobweb`, `broken_glass`. Tabel sebab dan tandanya di skill `set-dressing` |
 | Lorong panjang | tiap 13 stud punya 3 jenis benda; lubang plafon dan puing dekat kedua ujungnya, bukan hanya di tengah |
 | Muka gedung | papan nama, atap atau lantai atas, 3 jenis benda di sekitar pintu |
 | Kejauhan | 2 jenis benda tinggi atau lebih, tidak ada arah yang berakhir di kosong |

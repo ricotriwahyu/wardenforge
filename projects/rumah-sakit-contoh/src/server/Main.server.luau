@@ -1,0 +1,2 @@
+--!strict
+-- Titik masuk server: menghubungkan modul Logic ke Roblox.

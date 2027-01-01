@@ -7,6 +7,7 @@ import math
 
 import bmesh
 import bpy
+import tubuh
 from mathutils import Euler, Matrix, Vector
 
 
@@ -65,6 +66,8 @@ class Kit:
         self.floating = False  # True untuk bagian tubuh yang memang tidak berdiri di lantai
         self.bones = []  # lihat rig()
         self.skin = None
+        self.detail = 1.0  # jatah tekstur bagian yang dibuat sesudahnya; 2 untuk yang dilihat dari dekat
+        self.face = None  # tengah muka, diisi head(): ke sinilah foto dekat diarahkan
 
     def rig(self, bones, skin):
         """Rangka supaya mesh bisa melengkung di Roblox.
@@ -291,28 +294,82 @@ class Kit:
         bm = bmesh.new()
         bm.from_mesh(mesh)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        # Kain tipis yang tertutup bisa dianggap terbalik, lalu teksturnya jadi hitam. Isinya harus positif.
+        if all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
         bm.to_mesh(mesh)
         bm.free()
         item = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(item)
         return self._finish(item, material, 0)
 
-    def loft(self, name, rings, colors, material):
-        """Kulit tertutup di antara cincin-cincin titik yang sama banyak (lengan, gaun, helai rambut)."""
+    def loft(self, name, rings, colors, material, cloth=False):
+        """Kulit tertutup di antara cincin-cincin titik yang sama banyak (lengan, gaun, helai rambut). `colors`: satu warna, satu per cincin, atau satu per titik.
+
+        `cloth=True`: kain tipis, separuh cincin muka depan dan separuhnya lagi kembali lewat belakang. Tepinya dijahit depan ke
+        belakang; kipas dari titik tengah akan memotong lewat udara kalau kainnya melengkung.
+        """
         count = len(rings[0])
+        if any(len(ring) != count for ring in rings):
+            raise ValueError(f"{name}: every ring needs the same number of points, got {[len(ring) for ring in rings]}")
         points = [p for ring in rings for p in ring]
+        if isinstance(colors, str) or isinstance(colors[0], (int, float)):
+            colors = [colors] * len(points)
+        elif len(colors) == len(rings):
+            colors = [c for c in colors for _ in range(count)]
+        elif len(colors) != len(points):
+            raise ValueError(f"{name}: loft got {len(colors)} colors; give 1, one per ring ({len(rings)}) or one per point ({len(points)})")
         faces = []
         for r in range(len(rings) - 1):
             for i in range(count):
                 j = (i + 1) % count
                 faces.append((r * count + i, r * count + j, (r + 1) * count + j, (r + 1) * count + i))
-        for r, ring in ((0, rings[0]), (len(rings) - 1, rings[-1])):
+        if cloth and count % 2:
+            raise ValueError(f"{name}: cloth needs an even number of points around, got {count}")
+        if cloth:
+            for r in (0, len(rings) - 1):
+                for i in range(count // 2):
+                    ring = dict.fromkeys((i, i + 1, count - i - 1, (count - i) % count))
+                    faces.append(tuple(r * count + k for k in ring))
+        for r, ring in () if cloth else ((0, rings[0]), (len(rings) - 1, rings[-1])):
             points.append(tuple(sum(p[k] for p in ring) / count for k in range(3)))
             colors = [*colors, colors[r * count]]
             faces += [(r * count + i, r * count + (i + 1) % count, len(points) - 1) for i in range(count)]
-        return self.mesh(name, points, faces, colors, material)
+        item = self.mesh(name, points, faces, colors, material)
+        self._spread(item, rings)
+        return item
 
-    def sculpt(self, name, shape, low, high, material):
+    def _spread(self, item, rings):
+        """Satu lembar tekstur utuh untuk satu loft. Dipotong otomatis, helai rambut menjadi ribuan keping dan memakan 90% tekstur."""
+        count, last = len(rings[0]), len(rings) - 1
+        points = [[Vector(p) for p in ring] for ring in rings]
+        wide = sum((ring[i] - ring[i - 1]).length for ring in points for i in range(count)) / len(rings) * self.detail
+        steps = [sum((b - a).length for a, b in zip(points[r], points[r + 1])) / count * self.detail for r in range(last)]
+        down = [0.0]
+        for step in steps:
+            down.append(down[-1] + step)
+        lip = min(wide / count, 0.05)
+        layer = item.data.uv_layers.new(name="UVMap")
+        for polygon in item.data.polygons:
+            corners = list(polygon.vertices)
+            if all(v // count == corners[0] // count < len(rings) for v in corners):  # tepi kain
+                for loop, v in zip(polygon.loop_indices, corners):
+                    i, r = v % count, v // count
+                    layer.data[loop].uv = (min(i, count - i) * wide / count, down[r] + (0 if i <= count // 2 else lip if r else -lip))
+                continue
+            around = [v % count for v in corners if v < len(rings) * count]
+            seam = max(around) - min(around) > count // 2  # muka yang menyeberang jahitan
+            middle = sum(i + (count if seam and i < count // 2 else 0) for i in around) / len(around)
+            for loop, v in zip(polygon.loop_indices, corners):
+                if v >= len(rings) * count:  # titik tengah tutup ujung
+                    u, y = middle, -lip if v == len(rings) * count else down[-1] + lip
+                else:
+                    u, y = v % count, down[v // count]
+                    u += count if seam and u < count // 2 else 0
+                layer.data[loop].uv = (u / count * wide, y)
+        item["spread"] = True
+
+    def sculpt(self, name, shape, low, high, material, cloth=False):
         """Permukaan dari rumus: shape(u, v) -> (titik, warna), u keliling 0..1, v ujung ke ujung 0..1.
 
         Mesh yang dikirim ke Roblox serapat `low` = (keliling, panjang); `high` hanya dipahat untuk
@@ -325,10 +382,26 @@ class Kit:
                 row = [shape(u / around, v / along) for u in range(around)]
                 rings.append([p for p, _ in row])
                 colors += [c for _, c in row]
-            made.append(self.loft(name, rings, colors, material))
+            made.append(self.loft(name, rings, colors, material, cloth))
         self.objects.remove(made[1])
         self.high[made[0]] = made[1]
         return made[0]
+
+    def head(self, at=(0, 5, 0), size=1.0, turn=(0, 0, 0), skin=(0.30, 0.30, 0.25), bruise=(0.12, 0.09, 0.11), gaunt=0.7, jaw=0.0, grin=0.0, lids=(0.5, 0.5), gaze=(0, 0), eye=(0.27, 0.245, 0.18), iris=(0.20, 0.22, 0.20), age=0.5, seed=1, teeth=True, ears=True):
+        """Kepala manusia utuh yang sudah dipahat (tengkorak, kelopak, bola mata, hidung, bibir, gigi, telinga), sekitar 6.500 segitiga, tinggi 0.95 x size, muka ke -Z, `at` tengah kepala.
+
+        turn derajat (+mendongak, +menoleh ke kirinya, +rebah ke kirinya); gaunt 0..1 cekung; jaw 0..1 rahang terbuka; grin 0..1 sudut mulut ditarik;
+        lids (mata di -X, mata di +X) 0 terpejam, 0.3 berat, 0.6 biasa, 1 melotot; gaze derajat (menoleh ke kirinya, ke atas); age 0..1 kerut. Ubun-ubun di y + 0.47, pelipis x 0.32, muka z - 0.36.
+        """
+        tubuh.head(self, at, size, turn, skin, bruise, gaunt, jaw, grin, lids, gaze, eye, iris, age, seed, teeth, ears)
+
+    def hand(self, at, along, back, size=1.0, curl=0.4, spread=0.3, side=1, skin=(0.30, 0.30, 0.25), tips=(0.10, 0.07, 0.08), nails=0.0, seed=1):
+        """Tangan berbuku, sekitar 1.600 segitiga, panjang 0.72 x size. `at` pergelangan, `along` arah jari, `back` arah punggung tangan; curl 0 lurus..1 mengepal; spread 0 rapat..1 mekar; side 1 tangan kanan (+X), -1 kiri; nails 0..1 panjang kuku."""
+        tubuh.hand(self, at, along, back, size, curl, spread, side, skin, tips, nails, seed)
+
+    def limb(self, name, points, radii, material, color, low=(12, 20), high=(80, 150), flat=1.0, rough=0.06, seed=1):
+        """Batang membulat yang meruncing lewat titik-titik (lengan, kaki, leher); tiap titik punya jari-jari, kedua ujungnya kubah. `color` satu warna atau (awal, akhir); `flat` di bawah 1 memipihkan."""
+        return tubuh.limb(self, name, points, radii, material, color, low, high, flat, rough, seed)
 
     def box(self, name, x0, y0, z0, x1, y1, z1, material, bevel=0.03, rotate=(0, 0, 0), taper=1.0):
         """Balok dari sudut ke sudut. `rotate` derajat (X, Y, Z Roblox) di pusatnya; `taper` mengecilkan sisi bawah."""

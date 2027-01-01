@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { findBlender } from "../src/model.ts";
 import { PROJECTS, ROOT, tool } from "../src/paths.ts";
 import { run } from "../src/run.ts";
 
 /** Real server, real protocol, real toolchain; only Studio is absent. */
 const client = new Client({ name: "test", version: "1" });
-const names = ["uji-kosong", "uji-horor", "uji-lorong-tes"];
+const names = ["uji-kosong", "uji-horor", "uji-lorong-tes", "uji-foto"];
 let temp = "";
 
 async function call(name: string, args: object = {}) {
@@ -42,6 +43,14 @@ test("tools and prompts are listed", async () => {
   assert.match((await call("guide", { topic: "judge" })).text, /quality_report/);
 });
 
+test("an optional field sent as an empty string counts as not given", async () => {
+  const whole = (await call("guide", { topic: "judge" })).text;
+  assert.equal((await call("guide", { topic: "judge", part: "" })).text, whole);
+  const invented = await call("guide", { topic: "judge", part: "main" });
+  assert.equal(invented.error, false);
+  assert.ok(invented.text.endsWith(whole));
+});
+
 test("templates", { concurrency: true }, async (t) => {
   await Promise.all(([["uji-kosong", "kosong"], ["uji-horor", "horor"], ["uji-lorong-tes", "lorong"]] as const).map(([name, template]) =>
     t.test(`${template} passes its own gate and builds`, async () => {
@@ -53,6 +62,11 @@ test("templates", { concurrency: true }, async (t) => {
       assert.equal(built.data.built, true, built.text);
       assert.ok((await stat(built.data.file)).size > 1000);
     })));
+});
+
+test("map_preview reads the default map when map is an empty string", async () => {
+  const map = await call("map_preview", { project: "uji-horor", map: "" });
+  assert.equal(map.error, false, map.text);
 });
 
 test("kit_add brings the skills it depends on and never replaces a file", async () => {
@@ -153,6 +167,56 @@ test("preview returns an image", async () => {
   const preview = await call("map_preview", { project: "uji-horor" });
   assert.equal(preview.content[0]?.type, "image");
   assert.ok(preview.content[0]!.data!.length > 5000);
+});
+
+test("without Blender a finished map is ready, with a note to look in Studio", { skip: Boolean(await findBlender()) && "Blender is installed" }, async () => {
+  const guide = (await call("guide", { topic: "build-map", part: "contoh-ruangan" })).text;
+  await call("project_create", { name: "uji-foto", template: "kosong" });
+  await writeFile(join(PROJECTS, "uji-foto", "maps", "map.json"), /```json\n([\s\S]*?)```/.exec(guide)![1]!);
+  const built = await call("map_build", { project: "uji-foto" });
+  assert.deepEqual([built.data.ready, built.data.todo], [true, []], built.text);
+  assert.match(built.data.note, /Studio/);
+});
+
+test("a map becomes ready only after its advice is handled and the current version is photographed", { skip: !(await findBlender()) && "Blender is not installed" }, async () => {
+  const dir = join(PROJECTS, "uji-foto");
+  await call("project_create", { name: "uji-foto", template: "kosong" });
+  const guide = (await call("guide", { topic: "build-map", part: "contoh-ruangan" })).text;
+  const layout = JSON.parse(/```json\n([\s\S]*?)```/.exec(guide)![1]!);
+  // A model that was never built is refused with the way to fix it.
+  const map = join(dir, "maps", "map.json");
+  await writeFile(map, JSON.stringify({ ...layout, pieces: [...layout.pieces, { type: "small_model", model: "kotak", at: [-4.7, 1] }] }));
+  assert.match((await call("map_build", { project: "uji-foto" })).text, /model_build/);
+  await mkdir(join(dir, "models"), { recursive: true });
+  await writeFile(join(dir, "models", "kotak.py"), 'def build(kit):\n    kit.box("Kotak", -0.3, 0, -0.2, 0.3, 0.4, 0.2, kit.wood("#5a3d24"))\n');
+  assert.equal((await call("model_build", { project: "uji-foto", name: "kotak", texture: 256 })).error, false);
+  const first = await call("map_build", { project: "uji-foto" });
+  assert.deepEqual([first.data.valid, first.data.advice, first.data.ready], [true, [], false], first.text);
+  assert.match(first.data.todo[0], /map_photo/);
+  const photos = await call("map_photo", { project: "uji-foto" });
+  assert.equal(photos.content.filter((c) => c.type === "image").length >= 4, true, photos.text);
+  assert.match(photos.text, /brightness \d+/);
+  assert.equal((await call("map_build", { project: "uji-foto" })).data.ready, true);
+  assert.match((await call("map_photo", { project: "uji-foto", views: ["pos/gudang"] })).text, /pos\/loket/);
+  const photographed = await readFile(map, "utf8");
+  await writeFile(map, JSON.stringify({ ...layout, seed: 12 }));
+  assert.equal((await call("map_build", { project: "uji-foto" })).data.ready, false);
+  // A second layout has its own photos, and the first one's are still there afterwards.
+  await writeFile(join(dir, "maps", "lain.json"), JSON.stringify({ ...layout, seed: 13 }));
+  const other = { project: "uji-foto", map: "maps/lain.json" };
+  assert.equal((await call("map_build", other)).data.ready, false);
+  await call("map_photo", other);
+  assert.equal((await call("map_build", other)).data.ready, true);
+  await writeFile(map, photographed);
+  assert.equal((await call("map_build", { project: "uji-foto" })).data.ready, true);
+  // An imported asset changes what the map looks like, so the old photos no longer count.
+  const source = join(temp, "foto.rbxm");
+  assert.equal((await run(tool("lune"), ["run", join(ROOT, "server", "test", "make-dirty.luau"), source], { cwd: ROOT })).code, 0);
+  assert.equal((await call("asset_import", { project: "uji-foto", file: source })).error, false);
+  assert.equal((await call("map_build", { project: "uji-foto" })).data.ready, false);
+  const withAsset = await call("map_photo", { project: "uji-foto" });
+  assert.equal(withAsset.error, false, withAsset.text);
+  assert.equal((await call("map_build", { project: "uji-foto" })).data.ready, true);
 });
 
 test("import repairs geometry and removes the backdoor", async () => {

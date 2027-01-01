@@ -53,28 +53,48 @@ local function clear(pieces: { Builder.Piece }, p: vector): boolean
 end
 
 -- `side` memaksa satu ujung ruangan panjang: 1 atau -1.
-local function roomView(room: Ruang.Room, pieces: { Builder.Piece }, side: number?): View?
+local function roomView(room: Ruang.Room, pieces: { Builder.Piece }, side: number?): View
 	local near = Ruang.within(room, pieces, 1.5)
 	local far = math.sqrt(room.width ^ 2 + room.depth ^ 2)
 	local best, from, to = -math.huge, nil, nil
 	local x, z = room.width / 2 - 1.8, room.depth / 2 - 1.8
-	for _, spot in { { -x, -z }, { x, -z }, { -x, z }, { x, z }, { 0, -z }, { 0, z }, { -x, 0 }, { x, 0 } } do
-		local p = room.toWorld(spot[1], EYE, spot[2])
-		local along = if room.width >= room.depth then spot[1] else spot[2]
-		if (side and along * side <= 0) or not clear(near, p) then
-			continue
+	local spots = { { -x, -z }, { x, -z }, { -x, z }, { x, z }, { 0, -z }, { 0, z }, { -x, 0 }, { x, 0 } }
+	-- Ruangan yang penuh tetap difoto: dari tengahnya, lalu dari titik mana pun yang tidak di dalam benda.
+	local inner = {}
+	for _, spot in spots do
+		table.insert(inner, { spot[1] / 2, spot[2] / 2 })
+	end
+	table.insert(inner, { 0, 0 })
+	local function free(p: vector): boolean
+		return not Cari.inside(near, p, seen)
+	end
+	local function open(p: vector): boolean
+		return clear(near, p)
+	end
+	local function any(): boolean
+		return true
+	end
+	local tries: { { any } } = { { spots, open }, { inner, open }, { spots, free }, { inner, free }, { spots, any } }
+	for _, try in tries do
+		if from then
+			break
 		end
-		local aim = room.toWorld(-spot[1] * 0.45, 3.4, -spot[2] * 0.45)
-		-- Lorong dilihat memanjang, dan sudut lebih baik daripada tengah tembok.
-		local corner = if spot[1] ~= 0 and spot[2] ~= 0 then 1.15 else 1
-		local score = (openness(near, p, aim, far) + vector.magnitude(aim - p) * 0.4) * corner
-		if score > best then
-			best, from, to = score, p, aim
+		for _, spot in try[1] do
+			local p = room.toWorld(spot[1], EYE, spot[2])
+			local along = if room.width >= room.depth then spot[1] else spot[2]
+			if (side and along * side <= 0) or not try[2](p) then
+				continue
+			end
+			local aim = room.toWorld(-spot[1] * 0.45, 3.4, -spot[2] * 0.45)
+			-- Lorong dilihat memanjang, dan sudut lebih baik daripada tengah tembok.
+			local corner = if spot[1] ~= 0 and spot[2] ~= 0 then 1.15 else 1
+			local score = (openness(near, p, aim, far) + vector.magnitude(aim - p) * 0.4) * corner
+			if score > best then
+				best, from, to = score, p, aim
+			end
 		end
 	end
-	if not from or not to then
-		return nil
-	end
+	assert(from and to, "ruangan tanpa titik kamera")
 	return {
 		name = room.label .. (if side == -1 then " 2" else ""),
 		from = list(from),
@@ -100,10 +120,7 @@ function Sudut.run(layout: Schema.Layout, builder: Builder.Builder): { View }
 		-- Ruangan panjang difoto dari kedua ujungnya; dari satu ujung, ujung lainnya tidak terlihat.
 		local long = math.max(room.width, room.depth) >= 36
 		for _, side in if long then { 1, -1 } else { 0 } do
-			local view = roomView(room, pieces, if long then side else nil)
-			if view then
-				table.insert(out, view)
-			end
+			table.insert(out, roomView(room, pieces, if long then side else nil))
 		end
 	end
 

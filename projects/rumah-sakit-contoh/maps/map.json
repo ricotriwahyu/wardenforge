@@ -1,0 +1,3985 @@
+{
+ "name": "Rumah Sakit 3",
+ "mood": "horror",
+ "seed": 19,
+ "spawn": [
+  0,
+  -64
+ ],
+ "ground": {
+  "rect": [
+   -80,
+   -80,
+   80,
+   60
+  ],
+  "color": "#2c2f22",
+  "material": "Grass"
+ },
+ "perimeter": {
+  "rect": [
+   -74,
+   -74,
+   74,
+   54
+  ],
+  "height": 9
+ },
+ "roads": [
+  {
+   "rect": [
+    -5,
+    -74,
+    5,
+    -21
+   ],
+   "surface": "cement"
+  }
+ ],
+ "buildings": [
+  {
+   "id": "rs",
+   "at": [
+    0,
+    0
+   ],
+   "height": 11,
+   "wall": {
+    "color": "#86857b",
+    "material": "Plaster",
+    "band": {
+     "color": "#5b6664",
+     "height": 3.6
+    }
+   },
+   "floor": {
+    "color": "#6a6a5e",
+    "material": "CeramicTiles"
+   },
+   "ceiling": {
+    "color": "#4a4944",
+    "holes": [
+     [
+      21,
+      -2.2,
+      28,
+      2.2
+     ],
+     [
+      6,
+      -2.2,
+      12,
+      2.2
+     ],
+     [
+      -28,
+      -2.2,
+      -21,
+      2.2
+     ]
+    ]
+   },
+   "trim": {
+    "color": "#39433f"
+   },
+   "upper": {
+    "floors": 3,
+    "floorHeight": 10,
+    "bays": 4,
+    "front": "N",
+    "sign": "RS HARAPAN",
+    "symbol": "cross",
+    "lit": [
+     [
+      3,
+      3
+     ]
+    ],
+    "vines": 0.7,
+    "color": "#7d7c74"
+   },
+   "rooms": [
+    {
+     "name": "ruang tunggu",
+     "needs": [
+      "counter",
+      "bench_back x3",
+      "poster"
+     ],
+     "rect": [
+      -12,
+      -20,
+      12,
+      -5
+     ],
+     "light": {
+      "color": "#dfe4cf",
+      "brightness": 0.8,
+      "range": 24,
+      "flicker": true
+     },
+     "story": "Pendaftaran ditinggal di tengah panggilan; jam berhenti 03:33; boneka menunggu di bangku."
+    },
+    {
+     "name": "tangga",
+     "needs": [
+      "stairs",
+      "elevator"
+     ],
+     "rect": [
+      -27,
+      -20,
+      -13,
+      -5
+     ],
+     "light": {
+      "color": "#cfd8d0",
+      "brightness": 0.5,
+      "range": 20
+     },
+     "story": "Lift berhenti di lantai 4, lantai yang jendelanya masih menyala."
+    },
+    {
+     "name": "kamar jenazah",
+     "needs": [
+      "morgue_drawers"
+     ],
+     "rect": [
+      -44,
+      -20,
+      -28,
+      -5
+     ],
+     "light": {
+      "color": "#b8d0cc",
+      "brightness": 0.4,
+      "range": 20
+     },
+     "story": "Laci 7 terbuka dan kosong; sepasang sepatu kecil menjauh darinya."
+    },
+    {
+     "name": "pos perawat",
+     "needs": [
+      "meja",
+      "telephone",
+      "desk_lamp",
+      "poster"
+     ],
+     "rect": [
+      13,
+      -20,
+      27,
+      -5
+     ],
+     "light": {
+      "color": "#ffd9a0",
+      "brightness": 0.6,
+      "range": 22
+     },
+     "story": "Suster Ratna berjaga sendirian tiap malam; jadwalnya hanya berisi namanya."
+    },
+    {
+     "name": "apotek",
+     "needs": [
+      "rak_obat x2",
+      "counter",
+      "bottles"
+     ],
+     "rect": [
+      28,
+      -20,
+      44,
+      -5
+     ],
+     "light": {
+      "color": "#cfe0d0",
+      "brightness": 0.6,
+      "range": 22
+     },
+     "story": "Obat Kamar 7 dilipattigakan; catatannya masih di konter dekat lentera."
+    },
+    {
+     "name": "lorong",
+     "needs": [
+      "ceiling_hole",
+      "troli",
+      "door",
+      "peeling",
+      "debris"
+     ],
+     "rect": [
+      -44,
+      -4,
+      44,
+      4
+     ],
+     "story": "Plafonnya runtuh; seseorang masih mendorong troli, jejaknya kertas dan selang."
+    },
+    {
+     "name": "operasi",
+     "needs": [
+      "ranjang",
+      "hanging_lamp",
+      "infus"
+     ],
+     "rect": [
+      -44,
+      5,
+      -21,
+      20
+     ],
+     "story": "Pasien diikat; sabuk di ranjang dan poster di dinding menunjukkannya."
+    },
+    {
+     "name": "bangsal",
+     "needs": [
+      "ranjang x4",
+      "tirai",
+      "boneka"
+     ],
+     "rect": [
+      -20,
+      5,
+      4,
+      20
+     ],
+     "light": {
+      "color": "#c8d8e0",
+      "brightness": 0.6,
+      "range": 26,
+      "count": 2,
+      "flicker": true
+     },
+     "story": "Anak-anak tidak pernah bangun: lima pasang sepatu berjajar, satu boneka di ranjang yang bergeser."
+    },
+    {
+     "name": "kamar 7",
+     "needs": [
+      "ranjang",
+      "note"
+     ],
+     "rect": [
+      5,
+      5,
+      20,
+      20
+     ],
+     "light": {
+      "color": "#ffe2b4",
+      "brightness": 0.4,
+      "range": 18
+     },
+     "story": "Suster Ratna yang memberi dosis itu, dan minta maaf lewat catatan di kursi jaganya."
+    },
+    {
+     "name": "radiologi",
+     "needs": [
+      "ranjang"
+     ],
+     "rect": [
+      21,
+      5,
+      44,
+      20
+     ],
+     "story": "Foto pasien 7 memperlihatkan dua orang."
+    }
+   ],
+   "doors": [
+    {
+     "at": [
+      0,
+      -20.5
+     ],
+     "along": "x",
+     "width": 6,
+     "height": 8
+    },
+    {
+     "at": [
+      -36,
+      -4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      -18.2,
+      -4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      0,
+      -4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      20,
+      -4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      36,
+      -4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      -32,
+      4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      -8,
+      4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      12.5,
+      4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    },
+    {
+     "at": [
+      32,
+      4.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 7.5
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      24,
+      -20.5
+     ],
+     "along": "x",
+     "width": 4,
+     "height": 4.5,
+     "bottom": 3.2,
+     "broken": true
+    },
+    {
+     "at": [
+      -33.4,
+      -20.5
+     ],
+     "along": "x",
+     "width": 3,
+     "height": 4.5,
+     "bottom": 3.2
+    },
+    {
+     "at": [
+      40.9,
+      -20.5
+     ],
+     "along": "x",
+     "width": 3,
+     "height": 4.5,
+     "bottom": 3.2
+    },
+    {
+     "at": [
+      -14,
+      20.5
+     ],
+     "along": "x",
+     "width": 4.4,
+     "height": 4.5,
+     "bottom": 3.2
+    },
+    {
+     "at": [
+      -2,
+      20.5
+     ],
+     "along": "x",
+     "width": 4.4,
+     "height": 4.5,
+     "bottom": 3.2,
+     "broken": true
+    },
+    {
+     "at": [
+      11,
+      20.5
+     ],
+     "along": "x",
+     "width": 5,
+     "height": 4.5,
+     "bottom": 3.2
+    }
+   ]
+  }
+ ],
+ "pieces": [
+  {
+   "type": "canopy",
+   "at": [
+    0,
+    -21
+   ],
+   "facing": "N",
+   "width": 18,
+   "depth": 9,
+   "text": "GAWAT DARURAT"
+  },
+  {
+   "type": "sign",
+   "at": [
+    0,
+    -21
+   ],
+   "facing": "N",
+   "y": 8.9,
+   "text": "PINTU MASUK",
+   "width": 6,
+   "height": 1.1
+  },
+  {
+   "type": "wall_lamp",
+   "at": [
+    -5.2,
+    -21
+   ],
+   "facing": "N",
+   "flicker": true
+  },
+  {
+   "type": "door",
+   "at": [
+    0,
+    -20.5
+   ],
+   "facing": "S",
+   "open": 70
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    6.5,
+    -24
+   ],
+   "yaw": 35
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    -13,
+    -27
+   ],
+   "yaw": 70
+  },
+  {
+   "type": "suitcase",
+   "at": [
+    3.6,
+    -22
+   ],
+   "fallen": true
+  },
+  {
+   "type": "signpost",
+   "at": [
+    16,
+    -46
+   ],
+   "facing": "N",
+   "text": "RUMAH SAKIT HARAPAN\nDITUTUP SEJAK 1998"
+  },
+  {
+   "type": "papers",
+   "at": [
+    0,
+    -27
+   ],
+   "count": 9
+  },
+  {
+   "type": "tree",
+   "at": [
+    -20,
+    -52
+   ],
+   "dead": true,
+   "height": 24
+  },
+  {
+   "type": "tree",
+   "at": [
+    23,
+    -50
+   ],
+   "dead": true,
+   "height": 22
+  },
+  {
+   "type": "tree",
+   "at": [
+    -46,
+    -30
+   ],
+   "dead": true,
+   "height": 20
+  },
+  {
+   "type": "tree",
+   "at": [
+    50,
+    -28
+   ],
+   "dead": true,
+   "height": 24
+  },
+  {
+   "type": "tree",
+   "at": [
+    -56,
+    4
+   ],
+   "height": 20
+  },
+  {
+   "type": "tree",
+   "at": [
+    -52,
+    28
+   ],
+   "height": 18
+  },
+  {
+   "type": "tree",
+   "at": [
+    56,
+    10
+   ],
+   "height": 18
+  },
+  {
+   "type": "tree",
+   "at": [
+    54,
+    32
+   ],
+   "height": 20
+  },
+  {
+   "type": "tree",
+   "at": [
+    -24,
+    40
+   ],
+   "height": 22
+  },
+  {
+   "type": "tree",
+   "at": [
+    6,
+    42
+   ],
+   "height": 18
+  },
+  {
+   "type": "tree",
+   "at": [
+    32,
+    40
+   ],
+   "height": 18
+  },
+  {
+   "type": "tree",
+   "at": [
+    -60,
+    -20
+   ],
+   "height": 22
+  },
+  {
+   "type": "bush",
+   "at": [
+    -30,
+    -24
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    -22,
+    -23
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    -17,
+    -24.5
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    14,
+    -24
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    22,
+    -23
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    29,
+    -24.5
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    36,
+    -23
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    -37,
+    -23
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    -50,
+    -14
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    50,
+    -12
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    -50,
+    8
+   ]
+  },
+  {
+   "type": "bush",
+   "at": [
+    50,
+    14
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    -12,
+    -36
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    13,
+    -34
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    -26,
+    -34
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    30,
+    -36
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    -8,
+    -44
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    9,
+    -54
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    -34,
+    -40
+   ]
+  },
+  {
+   "type": "grass",
+   "at": [
+    38,
+    -42
+   ]
+  },
+  {
+   "type": "rocks",
+   "at": [
+    -30,
+    -46
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -33,
+    -26
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -26,
+    -25.5
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -19,
+    -27
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    18,
+    -25
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    26,
+    -24
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    33,
+    -26
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    39,
+    -24
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -40,
+    -25
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -10,
+    -50
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -14,
+    -46
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    11,
+    -48
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -22,
+    -44
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    28,
+    -46
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    20,
+    -40
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -28,
+    -36
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    34,
+    -38
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    8,
+    -29
+   ]
+  },
+  {
+   "type": "undergrowth",
+   "at": [
+    -8,
+    -30
+   ]
+  },
+  {
+   "type": "tree",
+   "at": [
+    -13,
+    -57
+   ],
+   "dead": true,
+   "height": 17
+  },
+  {
+   "type": "tree",
+   "at": [
+    14,
+    -56
+   ],
+   "dead": true,
+   "height": 16
+  },
+  {
+   "type": "puddle",
+   "at": [
+    3,
+    -40
+   ],
+   "size": 7,
+   "onRoad": true
+  },
+  {
+   "type": "model",
+   "model": "tong_sampah",
+   "at": [
+    26,
+    -28
+   ]
+  },
+  {
+   "type": "counter",
+   "at": [
+    -6,
+    -8.4
+   ],
+   "facing": "N",
+   "width": 8
+  },
+  {
+   "type": "desk_lamp",
+   "at": [
+    -8.6,
+    -8.4
+   ],
+   "flicker": true
+  },
+  {
+   "type": "telephone",
+   "at": [
+    -5.2,
+    -8.4
+   ],
+   "facing": "N",
+   "off": true
+  },
+  {
+   "type": "note",
+   "at": [
+    -3.4,
+    -8.4
+   ],
+   "text": "JANGAN\nNAIK LIFT"
+  },
+  {
+   "type": "sign",
+   "at": [
+    -6,
+    -5
+   ],
+   "facing": "N",
+   "y": 8.2,
+   "text": "PENDAFTARAN",
+   "width": 6,
+   "height": 1.2
+  },
+  {
+   "type": "bench_back",
+   "at": [
+    -12,
+    -16.6
+   ],
+   "facing": "E",
+   "width": 5
+  },
+  {
+   "type": "bench_back",
+   "at": [
+    -5.6,
+    -13.6
+   ],
+   "facing": "S",
+   "width": 6
+  },
+  {
+   "type": "bench_back",
+   "at": [
+    5.4,
+    -14.4
+   ],
+   "facing": "S",
+   "width": 6
+  },
+  {
+   "type": "poster",
+   "at": [
+    -12,
+    -12.2
+   ],
+   "facing": "E",
+   "text": "JAM BESUK\n16.00 - 18.00",
+   "width": 1.8,
+   "height": 2.4
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    5,
+    -5
+   ],
+   "facing": "N",
+   "y": 8
+  },
+  {
+   "type": "plant_pot",
+   "at": [
+    -4.6,
+    -18.4
+   ],
+   "dead": true
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    1,
+    -11
+   ],
+   "count": 4
+  },
+  {
+   "type": "papers",
+   "at": [
+    -1,
+    -15.5
+   ],
+   "count": 9
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    10.8,
+    -10.4
+   ]
+  },
+  {
+   "type": "peeling",
+   "at": [
+    12,
+    -15
+   ],
+   "facing": "W",
+   "width": 6,
+   "height": 6,
+   "y": 5
+  },
+  {
+   "type": "poster",
+   "at": [
+    -9,
+    -20
+   ],
+   "facing": "S",
+   "text": "HARAP\nTENANG",
+   "width": 2,
+   "height": 2.6
+  },
+  {
+   "type": "picture",
+   "at": [
+    8,
+    -20
+   ],
+   "facing": "S",
+   "tilt": 7
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    8.4,
+    -9.6
+   ],
+   "yaw": 25
+  },
+  {
+   "type": "stairs",
+   "at": [
+    -24,
+    -6.2
+   ],
+   "facing": "S",
+   "width": 5,
+   "count": 8
+  },
+  {
+   "type": "elevator",
+   "at": [
+    -17.6,
+    -20
+   ],
+   "facing": "S",
+   "text": "4",
+   "open": 0.3
+  },
+  {
+   "type": "sign",
+   "at": [
+    -27,
+    -9
+   ],
+   "facing": "E",
+   "y": 6.6,
+   "text": "LANTAI 2",
+   "width": 3.2,
+   "height": 1
+  },
+  {
+   "type": "wall_lamp",
+   "at": [
+    -14.2,
+    -20
+   ],
+   "facing": "S",
+   "y": 8,
+   "flicker": true
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -13,
+    -13
+   ],
+   "facing": "W",
+   "width": 6,
+   "height": 6,
+   "y": 5
+  },
+  {
+   "type": "debris",
+   "at": [
+    -18,
+    -10.5
+   ],
+   "count": 12
+  },
+  {
+   "type": "papers",
+   "at": [
+    -16.5,
+    -14.5
+   ],
+   "count": 6
+  },
+  {
+   "type": "model",
+   "model": "ember",
+   "at": [
+    -14.4,
+    -18.4
+   ],
+   "scale": 1.2
+  },
+  {
+   "type": "note",
+   "at": [
+    -20.2,
+    -9
+   ],
+   "text": "lift berhenti\ndi lantai 4"
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    -16.4,
+    -16
+   ],
+   "yaw": 200
+  },
+  {
+   "type": "poster",
+   "at": [
+    -14.4,
+    -5
+   ],
+   "facing": "N",
+   "text": "LIFT RUSAK\nGUNAKAN\nTANGGA",
+   "width": 2,
+   "height": 2.4
+  },
+  {
+   "type": "lumber",
+   "at": [
+    -18.6,
+    -8
+   ]
+  },
+  {
+   "type": "morgue_drawers",
+   "at": [
+    -44,
+    -13.4
+   ],
+   "facing": "E",
+   "count": 4
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    -36.4,
+    -13
+   ],
+   "yaw": 12
+  },
+  {
+   "type": "hanging_lamp",
+   "at": [
+    -36.4,
+    -13
+   ],
+   "drop": 2.4,
+   "color": "#6f7a74",
+   "lightColor": "#cfe2dc",
+   "range": 18,
+   "brightness": 1.1
+  },
+  {
+   "type": "sign",
+   "at": [
+    -39.4,
+    -20
+   ],
+   "facing": "S",
+   "y": 8.9,
+   "text": "KAMAR JENAZAH",
+   "width": 6,
+   "height": 1.1
+  },
+  {
+   "type": "model",
+   "model": "lemari",
+   "at": [
+    -31.0,
+    -18.85
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "model",
+   "model": "arsip",
+   "at": [
+    -29.25,
+    -16.0
+   ],
+   "facing": "W"
+  },
+  {
+   "type": "poster",
+   "at": [
+    -28,
+    -11.6
+   ],
+   "facing": "W",
+   "text": "LACI 7\nKOSONG\nSEJAK 3.33",
+   "width": 2,
+   "height": 2.6
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -31,
+    -5
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6,
+   "y": 5
+  },
+  {
+   "type": "model",
+   "model": "ember",
+   "at": [
+    -42.4,
+    -6.4
+   ],
+   "scale": 1.2
+  },
+  {
+   "type": "candles",
+   "at": [
+    -41,
+    -18.6
+   ],
+   "count": 4
+  },
+  {
+   "type": "papers",
+   "at": [
+    -33,
+    -9.4
+   ],
+   "count": 8
+  },
+  {
+   "type": "hose",
+   "at": [
+    -34.6,
+    -17
+   ],
+   "width": 8
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    -41.8,
+    -20
+   ],
+   "facing": "S",
+   "y": 6.6
+  },
+  {
+   "type": "model",
+   "model": "meja",
+   "at": [
+    18.4,
+    -13.4
+   ],
+   "overlaps": true,
+   "facing": "N"
+  },
+  {
+   "type": "desk_lamp",
+   "at": [
+    17.1,
+    -13.4
+   ]
+  },
+  {
+   "type": "telephone",
+   "at": [
+    19.4,
+    -13.4
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "kursi",
+   "top": 1.6,
+   "at": [
+    18.4,
+    -10.8
+   ],
+   "scale": 1.1,
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "arsip",
+   "at": [
+    14.6,
+    -18.75
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "model",
+   "model": "arsip",
+   "at": [
+    16.4,
+    -18.75
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "poster",
+   "at": [
+    19.3,
+    -20
+   ],
+   "facing": "S",
+   "text": "JADWAL JAGA\nSr. RATNA\nSr. RATNA\nSr. RATNA",
+   "width": 2.6,
+   "height": 3
+  },
+  {
+   "type": "coat_rack",
+   "at": [
+    13,
+    -8.6
+   ],
+   "facing": "E",
+   "color": "#8f8d80"
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    18,
+    -20
+   ],
+   "facing": "S",
+   "y": 8
+  },
+  {
+   "type": "books",
+   "at": [
+    17.9,
+    -14
+   ]
+  },
+  {
+   "type": "papers",
+   "at": [
+    21.5,
+    -10
+   ],
+   "count": 10
+  },
+  {
+   "type": "rug",
+   "at": [
+    20,
+    -11.4
+   ],
+   "size": [
+    8,
+    6
+   ]
+  },
+  {
+   "type": "plant_pot",
+   "at": [
+    25.6,
+    -18.4
+   ],
+   "dead": true
+  },
+  {
+   "type": "peeling",
+   "at": [
+    13,
+    -15
+   ],
+   "facing": "E",
+   "width": 5,
+   "height": 5
+  },
+  {
+   "type": "sofa",
+   "at": [
+    27,
+    -8.4
+   ],
+   "facing": "W",
+   "width": 4.4
+  },
+  {
+   "type": "wall_shelf",
+   "at": [
+    27,
+    -14
+   ],
+   "facing": "W"
+  },
+  {
+   "type": "note",
+   "at": [
+    18.7,
+    -12.7
+   ],
+   "text": "Kamar 7\nminta air\nlagi"
+  },
+  {
+   "type": "model",
+   "model": "rak_obat",
+   "at": [
+    31.0,
+    -19.15
+   ],
+   "facing": "S",
+   "scale": 0.92
+  },
+  {
+   "type": "model",
+   "model": "rak_obat",
+   "at": [
+    36.0,
+    -19.15
+   ],
+   "facing": "S",
+   "scale": 0.92
+  },
+  {
+   "type": "model",
+   "model": "rak_obat",
+   "at": [
+    28.85,
+    -14.6
+   ],
+   "facing": "E",
+   "scale": 1
+  },
+  {
+   "type": "counter",
+   "at": [
+    35.4,
+    -12.4
+   ],
+   "facing": "S",
+   "width": 7
+  },
+  {
+   "type": "bottles",
+   "at": [
+    33.4,
+    -12.4
+   ],
+   "count": 6
+  },
+  {
+   "type": "lantern",
+   "at": [
+    37.6,
+    -12.4
+   ]
+  },
+  {
+   "type": "note",
+   "at": [
+    35.6,
+    -12.4
+   ],
+   "text": "Kamar 7:\n3x lipat dosis"
+  },
+  {
+   "type": "crates",
+   "at": [
+    42,
+    -18
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "poster",
+   "at": [
+    44,
+    -13
+   ],
+   "facing": "W",
+   "text": "OBAT KERAS\nHARUS\nRESEP DOKTER",
+   "width": 2,
+   "height": 2.6
+  },
+  {
+   "type": "bottles",
+   "at": [
+    32,
+    -16.4
+   ],
+   "count": 5
+  },
+  {
+   "type": "papers",
+   "at": [
+    36,
+    -8.6
+   ],
+   "count": 9
+  },
+  {
+   "type": "peeling",
+   "at": [
+    30.6,
+    -5
+   ],
+   "facing": "N",
+   "width": 4,
+   "height": 5
+  },
+  {
+   "type": "sign",
+   "at": [
+    36,
+    -5
+   ],
+   "facing": "N",
+   "y": 8.4,
+   "text": "APOTEK",
+   "width": 4,
+   "height": 1.1
+  },
+  {
+   "type": "model",
+   "model": "kursi",
+   "top": 1.6,
+   "at": [
+    39.6,
+    -15.6
+   ],
+   "scale": 1.1,
+   "yaw": 30
+  },
+  {
+   "type": "debris",
+   "at": [
+    30.2,
+    -10.4
+   ],
+   "count": 10
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    30.4,
+    -9
+   ],
+   "yaw": 80
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    44,
+    -9
+   ],
+   "facing": "W",
+   "y": 8
+  },
+  {
+   "type": "door",
+   "at": [
+    -18.2,
+    -4.5
+   ],
+   "facing": "N",
+   "open": 80,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    -36,
+    -4.5
+   ],
+   "facing": "S",
+   "open": 30,
+   "color": "#4e5a5c"
+  },
+  {
+   "type": "door",
+   "at": [
+    0,
+    -4.5
+   ],
+   "facing": "N",
+   "open": 85,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    20,
+    -4.5
+   ],
+   "facing": "S",
+   "open": 88,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    36,
+    -4.5
+   ],
+   "facing": "S",
+   "open": 70,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    -32,
+    4.5
+   ],
+   "facing": "S",
+   "open": 60,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    -8,
+    4.5
+   ],
+   "facing": "S",
+   "open": 78,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "door",
+   "at": [
+    12.5,
+    4.5
+   ],
+   "facing": "N",
+   "open": 40,
+   "color": "#5a2a24"
+  },
+  {
+   "type": "door",
+   "at": [
+    32,
+    4.5
+   ],
+   "facing": "N",
+   "open": 84,
+   "color": "#8a7a2a"
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    27.6,
+    -1.9
+   ],
+   "yaw": 78
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    -14,
+    2.2
+   ],
+   "yaw": -60
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    5.4,
+    -2.3
+   ],
+   "yaw": 12
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -27.6,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -12,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    8.4,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    28.6,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    41.4,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -41,
+    -4
+   ],
+   "facing": "S",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -20,
+    4
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    2.6,
+    4
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    22.4,
+    4
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    39,
+    4
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -40,
+    4
+   ],
+   "facing": "N",
+   "width": 5,
+   "height": 6.5,
+   "y": 4.8
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    31,
+    0.6
+   ],
+   "count": 6
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    25,
+    2.4
+   ],
+   "count": 4
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    9,
+    -0.8
+   ],
+   "count": 6
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    -24,
+    0.8
+   ],
+   "count": 5
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    -30,
+    1.6
+   ],
+   "count": 4
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    16,
+    1.4
+   ],
+   "count": 4
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    -38,
+    -1.4
+   ],
+   "count": 4
+  },
+  {
+   "type": "debris",
+   "at": [
+    33,
+    -1.6
+   ],
+   "count": 14,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    22,
+    1.0
+   ],
+   "count": 14,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    11,
+    2.2
+   ],
+   "count": 12,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    -4,
+    1.6
+   ],
+   "count": 14,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    -23,
+    -1.4
+   ],
+   "count": 14,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    -29,
+    2
+   ],
+   "count": 12,
+   "spread": 2
+  },
+  {
+   "type": "debris",
+   "at": [
+    -40,
+    1.4
+   ],
+   "count": 10,
+   "spread": 2
+  },
+  {
+   "type": "papers",
+   "at": [
+    29,
+    2
+   ],
+   "count": 8,
+   "spread": 1.8
+  },
+  {
+   "type": "papers",
+   "at": [
+    16,
+    -1.8
+   ],
+   "count": 8,
+   "spread": 1.8
+  },
+  {
+   "type": "papers",
+   "at": [
+    -1,
+    1
+   ],
+   "count": 8,
+   "spread": 1.8
+  },
+  {
+   "type": "papers",
+   "at": [
+    -28,
+    -1
+   ],
+   "count": 8,
+   "spread": 1.8
+  },
+  {
+   "type": "lumber",
+   "at": [
+    24,
+    -2.3
+   ]
+  },
+  {
+   "type": "lumber",
+   "at": [
+    -9,
+    2.4
+   ]
+  },
+  {
+   "type": "hose",
+   "at": [
+    18,
+    2.6
+   ],
+   "width": 11
+  },
+  {
+   "type": "hose",
+   "at": [
+    -27,
+    2.6
+   ],
+   "width": 9
+  },
+  {
+   "type": "hanging_sign",
+   "at": [
+    25,
+    0
+   ],
+   "facing": "E",
+   "text": "RADIOLOGI",
+   "width": 5.5,
+   "height": 1.1,
+   "drop": 0.6
+  },
+  {
+   "type": "hanging_sign",
+   "at": [
+    -5,
+    0
+   ],
+   "facing": "E",
+   "text": "BANGSAL ANAK",
+   "width": 5.5,
+   "height": 1.1,
+   "drop": 0.6
+  },
+  {
+   "type": "vines",
+   "at": [
+    15.6,
+    -4
+   ],
+   "facing": "S",
+   "width": 3,
+   "height": 7,
+   "y": 6.8
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    -31.2,
+    -1.6
+   ],
+   "yaw": 200
+  },
+  {
+   "type": "dishes",
+   "at": [
+    14.6,
+    3
+   ]
+  },
+  {
+   "type": "wall_lamp",
+   "at": [
+    -26,
+    4
+   ],
+   "facing": "N",
+   "flicker": true,
+   "y": 7.6
+  },
+  {
+   "type": "sign",
+   "at": [
+    12.5,
+    4
+   ],
+   "facing": "N",
+   "y": 8.7,
+   "text": "KAMAR 7",
+   "width": 3.4,
+   "height": 0.9
+  },
+  {
+   "type": "sign",
+   "at": [
+    44,
+    0
+   ],
+   "facing": "W",
+   "y": 7,
+   "text": "KELUAR",
+   "width": 3,
+   "height": 1
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    -34,
+    13
+   ],
+   "yaw": 90
+  },
+  {
+   "type": "hanging_lamp",
+   "at": [
+    -34,
+    13
+   ],
+   "drop": 2.6,
+   "color": "#6f7a74",
+   "lightColor": "#d8e6d8",
+   "range": 20,
+   "brightness": 1.4
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    -30.4,
+    15.6
+   ]
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    -34.6,
+    9.2
+   ],
+   "yaw": 80
+  },
+  {
+   "type": "model",
+   "model": "lemari",
+   "at": [
+    -41.0,
+    18.85
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "rak_buku",
+   "at": [
+    -43.15,
+    12.0
+   ],
+   "facing": "E",
+   "scale": 1
+  },
+  {
+   "type": "sign",
+   "at": [
+    -34,
+    20
+   ],
+   "facing": "N",
+   "y": 8,
+   "text": "STERIL",
+   "width": 3.4,
+   "height": 1
+  },
+  {
+   "type": "model",
+   "model": "ember",
+   "at": [
+    -22.6,
+    18.4
+   ],
+   "scale": 1.2
+  },
+  {
+   "type": "peeling",
+   "at": [
+    -28,
+    20
+   ],
+   "facing": "N",
+   "width": 6,
+   "height": 6
+  },
+  {
+   "type": "papers",
+   "at": [
+    -37,
+    16
+   ],
+   "count": 8
+  },
+  {
+   "type": "debris",
+   "at": [
+    -26,
+    8.4
+   ],
+   "count": 12
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    -24.2,
+    9.6
+   ],
+   "yaw": 110
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    -21,
+    9.4
+   ],
+   "facing": "W",
+   "y": 8
+  },
+  {
+   "type": "bottles",
+   "at": [
+    -42.6,
+    7
+   ],
+   "count": 5
+  },
+  {
+   "type": "lantern",
+   "at": [
+    -31,
+    9
+   ]
+  },
+  {
+   "type": "poster",
+   "at": [
+    -21,
+    15
+   ],
+   "facing": "W",
+   "text": "PASIEN\nHARUS\nTERIKAT",
+   "width": 2,
+   "height": 2.6
+  },
+  {
+   "type": "hose",
+   "at": [
+    -37.6,
+    9
+   ],
+   "width": 7
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    -17,
+    16.3
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    -11,
+    16.3
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    1,
+    16.3
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    -5,
+    15.4
+   ],
+   "yaw": 14
+  },
+  {
+   "type": "candles",
+   "at": [
+    -2,
+    18.8
+   ],
+   "count": 4
+  },
+  {
+   "type": "wall_model",
+   "model": "tirai",
+   "at": [
+    -14,
+    20
+   ],
+   "facing": "N",
+   "y": 5.6,
+   "scale": 0.84,
+   "over": true,
+   "solid": false
+  },
+  {
+   "type": "wall_model",
+   "model": "tirai",
+   "at": [
+    -2,
+    20
+   ],
+   "facing": "N",
+   "y": 5.6,
+   "scale": 0.84,
+   "over": true,
+   "solid": false
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    -14,
+    17.4
+   ]
+  },
+  {
+   "type": "picture",
+   "at": [
+    -20,
+    11
+   ],
+   "facing": "E",
+   "tilt": -7
+  },
+  {
+   "type": "poster",
+   "at": [
+    -1.4,
+    5
+   ],
+   "facing": "S",
+   "text": "ISTIRAHAT\nSIANG\n13.00",
+   "width": 2,
+   "height": 2.4
+  },
+  {
+   "type": "poster",
+   "at": [
+    4,
+    11
+   ],
+   "facing": "W",
+   "text": "KAMI\nCUMA TIDUR",
+   "textColor": "#5a231c",
+   "width": 2.2,
+   "height": 2
+  },
+  {
+   "type": "model",
+   "model": "kursi",
+   "top": 1.6,
+   "at": [
+    -1,
+    9.4
+   ],
+   "scale": 1.1,
+   "yaw": 140
+  },
+  {
+   "type": "books",
+   "at": [
+    -8,
+    17.4
+   ]
+  },
+  {
+   "type": "fallen_panels",
+   "at": [
+    -15,
+    9.6
+   ],
+   "count": 4
+  },
+  {
+   "type": "papers",
+   "at": [
+    -5,
+    9
+   ],
+   "count": 9
+  },
+  {
+   "type": "wall_shelf",
+   "at": [
+    -20,
+    15
+   ],
+   "facing": "E"
+  },
+  {
+   "type": "peeling",
+   "at": [
+    4,
+    15.5
+   ],
+   "facing": "W",
+   "width": 5,
+   "height": 5
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    11,
+    15.6
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    13.8,
+    17
+   ]
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    8.2,
+    17
+   ]
+  },
+  {
+   "type": "model",
+   "model": "infus",
+   "at": [
+    8.2,
+    15
+   ]
+  },
+  {
+   "type": "model",
+   "model": "kursi",
+   "top": 1.6,
+   "at": [
+    14.6,
+    13.4
+   ],
+   "scale": 1.1,
+   "yaw": 70
+  },
+  {
+   "type": "lantern",
+   "at": [
+    7,
+    12.6
+   ]
+  },
+  {
+   "type": "wall_model",
+   "model": "tirai",
+   "at": [
+    11,
+    20
+   ],
+   "facing": "N",
+   "y": 5.6,
+   "scale": 0.95,
+   "over": true,
+   "solid": false
+  },
+  {
+   "type": "bottles",
+   "at": [
+    6.4,
+    15.6
+   ],
+   "count": 6
+  },
+  {
+   "type": "poster",
+   "at": [
+    5,
+    10
+   ],
+   "facing": "E",
+   "text": "SR. RATNA\nPERAWAT TELADAN\n1997",
+   "width": 2.2,
+   "height": 2.8
+  },
+  {
+   "type": "note",
+   "at": [
+    14.6,
+    13.4
+   ],
+   "text": "Maaf, Nak.\nIbu cuma mau\nkamu tidur"
+  },
+  {
+   "type": "poster",
+   "at": [
+    20,
+    15
+   ],
+   "facing": "W",
+   "text": "1 2 3 4 5 6 7\n7 7 7 7 7 7 7",
+   "textColor": "#3a2420",
+   "width": 3,
+   "height": 2
+  },
+  {
+   "type": "wall_model",
+   "model": "jam",
+   "at": [
+    17,
+    20
+   ],
+   "facing": "N",
+   "y": 8
+  },
+  {
+   "type": "peeling",
+   "at": [
+    5,
+    16
+   ],
+   "facing": "E",
+   "width": 5,
+   "height": 6
+  },
+  {
+   "type": "papers",
+   "at": [
+    14,
+    10
+   ],
+   "count": 12
+  },
+  {
+   "type": "debris",
+   "at": [
+    17.6,
+    10.4
+   ],
+   "count": 8
+  },
+  {
+   "type": "model",
+   "model": "lemari",
+   "at": [
+    18.0,
+    18.85
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "ranjang",
+   "top": 2.12,
+   "at": [
+    30,
+    14
+   ],
+   "yaw": 90
+  },
+  {
+   "type": "small_model",
+   "model": "boneka",
+   "at": [
+    -5,
+    15.0
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "hanging_lamp",
+   "at": [
+    30,
+    14
+   ],
+   "drop": 2,
+   "color": "#39433f",
+   "lightColor": "#a8c8d8",
+   "range": 17,
+   "brightness": 0.9
+  },
+  {
+   "type": "model",
+   "model": "meja",
+   "at": [
+    38.6,
+    16
+   ],
+   "overlaps": true,
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "kursi",
+   "top": 1.6,
+   "at": [
+    38.6,
+    13.4
+   ],
+   "scale": 1.1,
+   "facing": "S",
+   "yaw": 20
+  },
+  {
+   "type": "model",
+   "model": "rak_buku",
+   "at": [
+    21.85,
+    13.0
+   ],
+   "facing": "E",
+   "scale": 1
+  },
+  {
+   "type": "model",
+   "model": "arsip",
+   "at": [
+    24.0,
+    18.75
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "model",
+   "model": "arsip",
+   "at": [
+    26.0,
+    18.75
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "sign",
+   "at": [
+    32,
+    20
+   ],
+   "facing": "N",
+   "y": 8.2,
+   "text": "RADIOLOGI",
+   "width": 5,
+   "height": 1.1
+  },
+  {
+   "type": "poster",
+   "at": [
+    35,
+    20
+   ],
+   "facing": "N",
+   "text": "FOTO 7\nADA DUA\nORANG",
+   "color": "#9fb6c0",
+   "textColor": "#16242c",
+   "width": 2.4,
+   "height": 3
+  },
+  {
+   "type": "poster",
+   "at": [
+    31,
+    20
+   ],
+   "facing": "N",
+   "text": "LEPAS\nLOGAM",
+   "width": 1.8,
+   "height": 2.4
+  },
+  {
+   "type": "crates",
+   "at": [
+    42,
+    8.4
+   ],
+   "facing": "W"
+  },
+  {
+   "type": "papers",
+   "at": [
+    34,
+    10
+   ],
+   "count": 10
+  },
+  {
+   "type": "model",
+   "model": "troli",
+   "at": [
+    27,
+    9.4
+   ],
+   "yaw": 10
+  },
+  {
+   "type": "peeling",
+   "at": [
+    44,
+    15
+   ],
+   "facing": "W",
+   "width": 6,
+   "height": 6
+  },
+  {
+   "type": "debris",
+   "at": [
+    36,
+    8.4
+   ],
+   "count": 9
+  },
+  {
+   "type": "model",
+   "model": "kursi_roda",
+   "at": [
+    41.6,
+    12.4
+   ],
+   "yaw": 250
+  },
+  {
+   "type": "note",
+   "at": [
+    39.6,
+    16
+   ],
+   "text": "bayangan di\nbelakang pasien 7\nbukan perawat"
+  },
+  {
+   "type": "footprints",
+   "at": [
+    1.2,
+    -19.4
+   ],
+   "length": 9,
+   "size": 0.7,
+   "bare": true,
+   "color": "#2a2118",
+   "facing": "S"
+  },
+  {
+   "type": "leak",
+   "at": [
+    6.6,
+    -10.6
+   ]
+  },
+  {
+   "type": "television",
+   "at": [
+    10,
+    -18.7
+   ],
+   "brightness": 1.2,
+   "range": 15,
+   "facing": "S"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -11,
+    -20
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    11,
+    -5
+   ],
+   "size": 2,
+   "facing": "N"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    -9.6,
+    -5
+   ],
+   "width": 3,
+   "height": 5,
+   "y": 8,
+   "facing": "N"
+  },
+  {
+   "type": "crack",
+   "at": [
+    12,
+    -8.4
+   ],
+   "width": 4,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "leaves",
+   "at": [
+    0,
+    -18.6
+   ],
+   "count": 26
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    -4,
+    -15
+   ],
+   "size": 6
+  },
+  {
+   "type": "grime",
+   "at": [
+    0,
+    -5
+   ],
+   "width": 23,
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -12,
+    -12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "grime",
+   "at": [
+    12,
+    -12.5
+   ],
+   "width": 14,
+   "facing": "W"
+  },
+  {
+   "type": "crack",
+   "at": [
+    -22,
+    -20
+   ],
+   "width": 4,
+   "height": 7,
+   "facing": "S"
+  },
+  {
+   "type": "mold",
+   "at": [
+    -27,
+    -16.6
+   ],
+   "width": 5,
+   "facing": "E"
+  },
+  {
+   "type": "leak",
+   "at": [
+    -16,
+    -12.5
+   ],
+   "size": 3
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -26,
+    -20
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    -13,
+    -17.6
+   ],
+   "width": 3,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -20,
+    -20
+   ],
+   "width": 13,
+   "facing": "S"
+  },
+  {
+   "type": "footprints",
+   "at": [
+    -41.4,
+    -10.2
+   ],
+   "size": 0.7,
+   "bare": true,
+   "climb": 5,
+   "color": "#1e2420",
+   "facing": "E"
+  },
+  {
+   "type": "mold",
+   "at": [
+    -44,
+    -7.2
+   ],
+   "width": 4,
+   "height": 4.4,
+   "amount": 0.8,
+   "facing": "E"
+  },
+  {
+   "type": "leak",
+   "at": [
+    -38,
+    -16.6
+   ],
+   "size": 3
+  },
+  {
+   "type": "chains",
+   "at": [
+    -31.4,
+    -10.5
+   ],
+   "count": 3,
+   "drop": 4.4
+  },
+  {
+   "type": "broken_tiles",
+   "at": [
+    -37.4,
+    -7.6
+   ],
+   "size": [
+    6,
+    4
+   ]
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    -28,
+    -7.4
+   ],
+   "width": 3,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    -35,
+    -9
+   ]
+  },
+  {
+   "type": "mold",
+   "at": [
+    -42,
+    -5
+   ],
+   "width": 3,
+   "height": 3.4,
+   "y": 2,
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -44,
+    -12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -43,
+    -20
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "handprints",
+   "at": [
+    13,
+    -18.2
+   ],
+   "width": 2,
+   "height": 2.4,
+   "drag": true,
+   "facing": "E"
+  },
+  {
+   "type": "crack",
+   "at": [
+    27,
+    -17
+   ],
+   "width": 3.4,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    26,
+    -5
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    19,
+    -12
+   ],
+   "size": 5
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    15.4,
+    -5
+   ],
+   "width": 3.2,
+   "height": 6,
+   "facing": "N"
+  },
+  {
+   "type": "leaves",
+   "at": [
+    24,
+    -17.6
+   ],
+   "count": 20,
+   "spread": 2
+  },
+  {
+   "type": "broken_glass",
+   "at": [
+    24,
+    -18.4
+   ]
+  },
+  {
+   "type": "grime",
+   "at": [
+    13,
+    -12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "broken_glass",
+   "at": [
+    32.6,
+    -10.6
+   ],
+   "count": 34
+  },
+  {
+   "type": "crack",
+   "at": [
+    44,
+    -17
+   ],
+   "width": 3.6,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    43,
+    -20
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "mold",
+   "at": [
+    40.4,
+    -5
+   ],
+   "width": 4,
+   "height": 3.6,
+   "y": 2.1,
+   "facing": "N"
+  },
+  {
+   "type": "leak",
+   "at": [
+    40,
+    -10
+   ],
+   "size": 3
+  },
+  {
+   "type": "grime",
+   "at": [
+    28,
+    -12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "light_shaft",
+   "at": [
+    24.5,
+    0
+   ],
+   "width": 2.6,
+   "lean": 1.6,
+   "brightness": 1.4,
+   "facing": "E"
+  },
+  {
+   "type": "light_shaft",
+   "at": [
+    -24.5,
+    0
+   ],
+   "width": 2.6,
+   "lean": 1.6,
+   "brightness": 1.4,
+   "facing": "E"
+  },
+  {
+   "type": "hanging_cable",
+   "at": [
+    12.4,
+    0.8
+   ],
+   "count": 5,
+   "drop": 4,
+   "spark": true
+  },
+  {
+   "type": "hanging_cable",
+   "at": [
+    25.4,
+    0.8
+   ],
+   "count": 5,
+   "drop": 4,
+   "spark": false
+  },
+  {
+   "type": "hanging_cable",
+   "at": [
+    -28.8,
+    0.8
+   ],
+   "count": 5,
+   "drop": 4,
+   "spark": false
+  },
+  {
+   "type": "moss",
+   "at": [
+    25,
+    0.4
+   ],
+   "size": [
+    7,
+    4
+   ]
+  },
+  {
+   "type": "moss",
+   "at": [
+    -25,
+    0
+   ],
+   "size": [
+    6,
+    4
+   ]
+  },
+  {
+   "type": "leaves",
+   "at": [
+    26,
+    1
+   ],
+   "count": 40,
+   "spread": 3.2
+  },
+  {
+   "type": "leaves",
+   "at": [
+    -24,
+    -1
+   ],
+   "count": 34,
+   "spread": 3
+  },
+  {
+   "type": "leak",
+   "at": [
+    17,
+    -0.6
+   ]
+  },
+  {
+   "type": "leak",
+   "at": [
+    -16.5,
+    0.6
+   ],
+   "size": 3
+  },
+  {
+   "type": "broken_tiles",
+   "at": [
+    4.6,
+    1.6
+   ],
+   "size": [
+    5,
+    3.6
+   ]
+  },
+  {
+   "type": "broken_tiles",
+   "at": [
+    -20.6,
+    1.2
+   ],
+   "size": [
+    6,
+    4
+   ]
+  },
+  {
+   "type": "floor_crack",
+   "at": [
+    20,
+    0.6
+   ],
+   "size": [
+    8,
+    5
+   ]
+  },
+  {
+   "type": "floor_crack",
+   "at": [
+    -34.6,
+    0.8
+   ],
+   "size": [
+    7,
+    5
+   ]
+  },
+  {
+   "type": "crack",
+   "at": [
+    14,
+    -4
+   ],
+   "width": 3.4,
+   "height": 6.6,
+   "facing": "S"
+  },
+  {
+   "type": "crack",
+   "at": [
+    -31,
+    -4
+   ],
+   "width": 3.4,
+   "height": 6.6,
+   "facing": "S"
+  },
+  {
+   "type": "crack",
+   "at": [
+    7,
+    4
+   ],
+   "width": 3.4,
+   "height": 6.6,
+   "facing": "N"
+  },
+  {
+   "type": "crack",
+   "at": [
+    -14,
+    4
+   ],
+   "width": 3.4,
+   "height": 6.6,
+   "facing": "N"
+  },
+  {
+   "type": "crack",
+   "at": [
+    36.4,
+    4
+   ],
+   "width": 3.4,
+   "height": 6.6,
+   "facing": "N"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    24,
+    -4
+   ],
+   "width": 3.4,
+   "height": 6,
+   "y": 7.6,
+   "facing": "S"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    -8,
+    -4
+   ],
+   "width": 3.4,
+   "height": 6,
+   "y": 7.6,
+   "facing": "S"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    18,
+    4
+   ],
+   "width": 3.4,
+   "height": 6,
+   "y": 7.6,
+   "facing": "N"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    -37,
+    4
+   ],
+   "width": 3.4,
+   "height": 6,
+   "y": 7.6,
+   "facing": "N"
+  },
+  {
+   "type": "mold",
+   "at": [
+    4,
+    -4
+   ],
+   "width": 4,
+   "height": 3.6,
+   "y": 2.1,
+   "facing": "S"
+  },
+  {
+   "type": "mold",
+   "at": [
+    -23,
+    -4
+   ],
+   "width": 4,
+   "height": 3.6,
+   "y": 2.1,
+   "facing": "S"
+  },
+  {
+   "type": "mold",
+   "at": [
+    27,
+    4
+   ],
+   "width": 4,
+   "height": 3.6,
+   "y": 2.1,
+   "facing": "N"
+  },
+  {
+   "type": "scratches",
+   "at": [
+    9.3,
+    4
+   ],
+   "count": 2,
+   "width": 2.2,
+   "height": 3.2,
+   "facing": "N"
+  },
+  {
+   "type": "handprints",
+   "at": [
+    16,
+    4
+   ],
+   "width": 2,
+   "height": 2,
+   "y": 3.4,
+   "size": 0.7,
+   "drag": true,
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    0,
+    -4
+   ],
+   "width": 87,
+   "facing": "S"
+  },
+  {
+   "type": "grime",
+   "at": [
+    0,
+    4
+   ],
+   "width": 87,
+   "facing": "N"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    43,
+    4
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -43,
+    -4
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "footprints",
+   "at": [
+    -7,
+    -0.4
+   ],
+   "length": 18,
+   "size": 0.7,
+   "bare": true,
+   "color": "#1e2420",
+   "fade": false,
+   "facing": "E"
+  },
+  {
+   "type": "mirror",
+   "at": [
+    -44,
+    16.6
+   ],
+   "cracked": true,
+   "facing": "E"
+  },
+  {
+   "type": "mold",
+   "at": [
+    -38,
+    5
+   ],
+   "width": 5,
+   "facing": "S"
+  },
+  {
+   "type": "mold",
+   "at": [
+    -21,
+    18
+   ],
+   "width": 3.4,
+   "facing": "W"
+  },
+  {
+   "type": "chains",
+   "at": [
+    -27.4,
+    11
+   ],
+   "count": 2,
+   "drop": 3.6
+  },
+  {
+   "type": "leak",
+   "at": [
+    -39,
+    12.6
+   ]
+  },
+  {
+   "type": "crack",
+   "at": [
+    -24,
+    20
+   ],
+   "width": 3.6,
+   "height": 6.6,
+   "facing": "N"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    -28,
+    16
+   ],
+   "size": 6
+  },
+  {
+   "type": "broken_tiles",
+   "at": [
+    -29,
+    17.4
+   ],
+   "size": [
+    5,
+    3.6
+   ]
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -43,
+    5
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -32.5,
+    20
+   ],
+   "width": 22,
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -44,
+    12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "footprints",
+   "at": [
+    -6.4,
+    7
+   ],
+   "length": 6.4,
+   "size": 0.6,
+   "bare": true,
+   "stop": true,
+   "color": "#2a2118",
+   "facing": "S"
+  },
+  {
+   "type": "handprints",
+   "at": [
+    -17.4,
+    20
+   ],
+   "width": 2.2,
+   "height": 2,
+   "y": 3,
+   "size": 0.6,
+   "count": 5,
+   "facing": "N"
+  },
+  {
+   "type": "handprints",
+   "at": [
+    -8,
+    20
+   ],
+   "width": 4,
+   "height": 2.2,
+   "y": 3,
+   "size": 0.6,
+   "count": 7,
+   "facing": "N"
+  },
+  {
+   "type": "broken_glass",
+   "at": [
+    -2,
+    18.2
+   ]
+  },
+  {
+   "type": "leaves",
+   "at": [
+    -2.4,
+    17.4
+   ],
+   "count": 30
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    -19,
+    20
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    3,
+    5
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "crack",
+   "at": [
+    -20,
+    7.6
+   ],
+   "width": 3.4,
+   "height": 6,
+   "facing": "E"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    4,
+    7.6
+   ],
+   "width": 3,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    -9,
+    12
+   ],
+   "size": 7
+  },
+  {
+   "type": "dust",
+   "at": [
+    -11,
+    8.6
+   ],
+   "size": [
+    7,
+    4
+   ]
+  },
+  {
+   "type": "grime",
+   "at": [
+    -8,
+    20
+   ],
+   "width": 23,
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    -8,
+    5
+   ],
+   "width": 23,
+   "facing": "S"
+  },
+  {
+   "type": "scorch",
+   "at": [
+    20,
+    18
+   ],
+   "width": 3.4,
+   "height": 7,
+   "facing": "W"
+  },
+  {
+   "type": "burn_mark",
+   "at": [
+    17,
+    17
+   ]
+  },
+  {
+   "type": "scratches",
+   "at": [
+    20,
+    9.6
+   ],
+   "count": 3,
+   "width": 3,
+   "height": 3.4,
+   "facing": "W"
+  },
+  {
+   "type": "mirror",
+   "at": [
+    8.4,
+    5
+   ],
+   "cracked": true,
+   "width": 2.2,
+   "height": 3.4,
+   "facing": "S"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    6,
+    20
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    13,
+    11
+   ],
+   "size": 6
+  },
+  {
+   "type": "mold",
+   "at": [
+    5,
+    6.9
+   ],
+   "width": 3.4,
+   "height": 3.4,
+   "y": 2,
+   "facing": "E"
+  },
+  {
+   "type": "grime",
+   "at": [
+    5,
+    12.5
+   ],
+   "width": 14,
+   "facing": "E"
+  },
+  {
+   "type": "model",
+   "model": "lemari",
+   "at": [
+    23.4,
+    6.2
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "model",
+   "model": "lemari",
+   "at": [
+    27.3,
+    6.2
+   ],
+   "facing": "S"
+  },
+  {
+   "type": "television",
+   "at": [
+    38.1,
+    16.3
+   ],
+   "brightness": 1.4,
+   "range": 16,
+   "facing": "N"
+  },
+  {
+   "type": "hanging_cable",
+   "at": [
+    33,
+    10.6
+   ],
+   "count": 6,
+   "spark": true
+  },
+  {
+   "type": "leak",
+   "at": [
+    25,
+    13
+   ],
+   "size": 3
+  },
+  {
+   "type": "crack",
+   "at": [
+    44,
+    10.6
+   ],
+   "width": 3.4,
+   "height": 6,
+   "facing": "W"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    21,
+    17.6
+   ],
+   "width": 3.4,
+   "height": 6,
+   "facing": "E"
+  },
+  {
+   "type": "cobweb",
+   "at": [
+    43,
+    20
+   ],
+   "facing": "N"
+  },
+  {
+   "type": "grime",
+   "at": [
+    32.5,
+    20
+   ],
+   "width": 22,
+   "facing": "N"
+  },
+  {
+   "type": "ceiling_stain",
+   "at": [
+    38,
+    12
+   ],
+   "size": 6
+  },
+  {
+   "type": "wall_moss",
+   "at": [
+    -9,
+    -21
+   ],
+   "width": 5,
+   "facing": "N"
+  },
+  {
+   "type": "wall_moss",
+   "at": [
+    10.6,
+    -21
+   ],
+   "width": 4,
+   "facing": "N"
+  },
+  {
+   "type": "crack",
+   "at": [
+    -10.5,
+    -21
+   ],
+   "width": 3.4,
+   "height": 7,
+   "facing": "N"
+  },
+  {
+   "type": "water_stain",
+   "at": [
+    9.8,
+    -21
+   ],
+   "width": 3.4,
+   "height": 6,
+   "facing": "N"
+  },
+  {
+   "type": "leaves",
+   "at": [
+    0,
+    -25
+   ],
+   "count": 40,
+   "spread": 4
+  }
+ ]
+}

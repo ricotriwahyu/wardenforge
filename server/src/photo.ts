@@ -33,12 +33,14 @@ interface Record_ {
 }
 
 const MOST = 8;
+/** Maps whose photos are remembered, newest first. */
+const MAPS = 6;
 const record = (project: Project): string => join(project.dir, "build", "map-photos.json");
 
 async function imported(project: Project): Promise<string[]> {
   const folder = join(project.dir, "maps", "imported");
   const files = await readdir(folder).catch(() => []);
-  return files.filter((f) => f.endsWith(".model.json")).sort().map((f) => join(folder, f));
+  return files.filter((f) => /\.(model\.json|rbxmx?)$/i.test(f)).sort().map((f) => join(folder, f));
 }
 
 /** Built Blender models by name. */
@@ -74,7 +76,7 @@ export function judge(name: string, brightness: number, black: number, burnt: nu
 export async function photograph(
   project: Project,
   options: { map?: string; views?: string[]; camera?: { from: number[]; to: number[] }; time: "night" | "dusk"; width: number },
-): Promise<{ photos: Photo[]; otherViews: string[]; lights: number; texts: number }> {
+): Promise<{ photos: Photo[]; otherViews: string[]; lights: number; texts: number; importedMeshes: number }> {
   const map = options.map ?? project.map;
   if (!map) throw new Error("the project has no map; pass map");
   const blender = await findBlender();
@@ -102,8 +104,11 @@ export async function photograph(
   }
 
   const stamp = Date.now().toString(36);
+  const assets = await imported(project), binary = assets.filter((f) => !f.endsWith(".json"));
+  const tree = join(folder, "imported.model.json");
+  const importedMeshes = binary.length ? Number((await engine("asset.tree", { paths: binary, output: tree })).meshes) : 0;
   const request = {
-    maps: [model, ...(await imported(project))],
+    maps: [model, ...assets.filter((f) => f.endsWith(".json")), ...(binary.length ? [tree] : [])],
     models: await meshes(project),
     views: chosen.map((v, i) => ({ ...v, file: join(folder, `${stamp}-${i}.jpg`) })),
     width: options.width,
@@ -122,24 +127,31 @@ export async function photograph(
   const { photos, lights, texts } = JSON.parse(answer) as { photos: Omit<Photo, "file" | "verdict">[]; lights: number; texts: number };
   const done = photos.map((p, i): Photo => ({ ...p, file: request.views[i]!.file, verdict: judge(p.name, p.brightness, p.black, p.burnt, mood, list<string>(request.views[i]!.needs)) }));
 
-  if (!options.camera && (options.map === undefined || options.map === project.map)) {
+  if (!options.camera) {
     const hash = await fingerprint(project, model);
-    const before = await seen(project);
-    const kept = before?.hash === hash ? before.photos.filter((p) => !done.some((d) => d.name === p.name)) : [];
-    await writeFile(record(project), JSON.stringify({ hash, rooms: all.map((v) => v.name).filter((n) => n.includes("/")), photos: [...kept, ...done] } satisfies Record_));
+    const records = await seen(project);
+    const kept = records.find((r) => r.hash === hash)?.photos.filter((p) => !done.some((d) => d.name === p.name)) ?? [];
+    const now: Record_ = { hash, rooms: all.map((v) => v.name).filter((n) => n.includes("/")), photos: [...kept, ...done] };
+    await writeFile(record(project), JSON.stringify([now, ...records.filter((r) => r.hash !== hash)].slice(0, MAPS)));
   }
-  return { photos: done, otherViews: all.map((v) => v.name).filter((n) => !chosen.some((c) => c.name === n)), lights, texts };
+  return { photos: done, otherViews: all.map((v) => v.name).filter((n) => !chosen.some((c) => c.name === n)), lights, texts, importedMeshes };
 }
 
-const seen = (project: Project): Promise<Record_ | undefined> => readFile(record(project), "utf8").then((t) => JSON.parse(t), () => undefined);
+/** The photos of each map, found by the map's fingerprint. */
+const seen = (project: Project): Promise<Record_[]> => readFile(record(project), "utf8").then((t) => [JSON.parse(t)].flat(), () => []);
+
+/** Said instead of a todo when nothing here can take the pictures, because no call could ever clear it. */
+export async function photoNote(): Promise<string | undefined> {
+  return (await findBlender()) ? undefined : "nobody has seen this map yet: look at every room at player height in Studio. map_photo would do it, but Blender is not installed";
+}
 
 /** What is still to be looked at before the map counts as finished. */
 export async function photoTodo(project: Project): Promise<string[]> {
-  if (!(await findBlender())) return ["look at every room at player height in Studio: map_photo needs Blender, which is not installed"];
+  if (!(await findBlender())) return [];
   const output = inside(project, project.mapOutput);
   const hash = await fingerprint(project, output).catch(() => undefined);
-  const last = await seen(project);
-  if (!last || last.hash !== hash) return ["call map_photo and look at the pictures: the map has changed since the last ones, or there are none"];
+  const last = (await seen(project)).find((r) => r.hash === hash);
+  if (!last) return ["call map_photo and look at the pictures: the map has changed since the last ones, or there are none"];
   const unseen = (last.rooms ?? []).filter((n) => !last.photos.some((p) => p.name === n));
   return [
     ...(unseen.length ? [`not photographed yet: call map_photo with views ${JSON.stringify(unseen)}`] : []),

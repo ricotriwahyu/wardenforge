@@ -13,7 +13,7 @@ pemiliknya, singkat, tanpa istilah yang tidak dijelaskan. Panduan manusianya `MU
 | `blender/` | pembuat model dan bake tekstur, dipakai `model_build` |
 | `skills/` | `skills/<nama>/SKILL.md`; sebagian punya `code/` siap salin |
 | `templates/` | `kosong` (semua genre), `horor` (contoh utuh), `lorong` (semua kode horor), `_common` |
-| `projects/` | game baru masuk sini. `kursi-turun-lengkap` dan `trailer-sekolah` hanya cuplikan yang dirujuk panduan: jangan dihapus, jangan dibangun |
+| `projects/` | game baru masuk sini. `kursi-turun-lengkap` dan `trailer-sekolah` hanya cuplikan yang dirujuk panduan: jangan dihapus, jangan dibangun. `rumah-sakit-contoh` map horor utuh untuk ditiru: jalankan `model_build` tiap model di `models/` dulu, baru `map_build` |
 
 ## Pasang dan periksa (Windows, dari akar folder)
 ```powershell
@@ -62,7 +62,7 @@ Roblox cepat basi: sebelum memakai API mesin, baca skill dan praktik terbaik dar
    `easter-eggs`, `idle-ending`, `trailer-fx`. Jangan menularkan gaya horornya ke genre lain.
 
 ## Memulai genre selain horor
-Tidak ada skill khusus obby, tycoon, simulator, RPG, balapan, atau pertarungan, dan tidak ada kode siap pakai untuk uang, simpan data, tas
+Tidak ada skill khusus obby, tycoon, simulator, RPG, balapan, atau pertarungan, dan tidak ada kode siap pakai untuk uang, tas
 barang, misi, atau hewan peliharaan. Katakan itu, lalu buat sendiri:
 1. Tulis `DESAIN.md` satu halaman di proyeknya (langkah 1 `make-game`).
 2. `project_create` dengan template `kosong`, lalu `project_check` harus lolos sebelum ada perubahan.

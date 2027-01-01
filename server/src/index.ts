@@ -10,7 +10,7 @@ import { loadGuides } from "./guides.ts";
 import { addKit, listKits } from "./kit.ts";
 import { findBlender, buildModel, modelPayload, writePreviews, modelSizes } from "./model.ts";
 import { ROOT, tool } from "./paths.ts";
-import { photograph, photoTodo } from "./photo.ts";
+import { photograph, photoNote, photoTodo } from "./photo.ts";
 import { renderPlan } from "./preview.ts";
 import {
   buildMap, buildPlace, checkProject, createProject, formatProject, inside, listProjects, listTemplates, openProject, toolchain,
@@ -246,7 +246,7 @@ server.registerTool(
   {
     title: "Build and audit a map",
     description:
-      "Turns a layout into parts and audits it: z-fighting, hairline gaps, duplicates, floating parts, rooms that cannot be reached, holes in the perimeter. Output is written only when everything passes; otherwise the previous map stays. `advice` lists what still makes a valid map look empty, dark or unfinished, with the place and what to add. `ready` is true only when nothing is wrong, no advice is left and the current map has been photographed.",
+      "Turns a layout into parts and audits it: z-fighting, hairline gaps, duplicates, floating parts, rooms that cannot be reached, holes in the perimeter. Output is written only when everything passes; otherwise the previous map stays. `advice` lists what still makes a valid map look empty, dark or unfinished, with the place and what to add. `ready` is true only when nothing is wrong, no advice is left and the current map has been photographed; without Blender `note` says to look in Studio instead.",
     inputSchema: { project, map: z.string().optional().describe("Layout path inside the project; default is the one in roblox-mcp.json"), dryRun: z.boolean().default(false) },
     annotations: WRITE,
   },
@@ -256,7 +256,8 @@ server.registerTool(
     const { findings, advice, ...rest } = result;
     if (!result.valid) return { ...json({ ready: false, ...rest, findings: summarise(findings), advice }), isError: true };
     const todo = args.dryRun ? ["build without dryRun"] : advice.length ? ["work through the advice, then map_photo"] : await photoTodo(target);
-    return json({ ready: todo.length === 0, ...rest, findings: summarise(findings), advice, todo });
+    const note = todo.length ? undefined : await photoNote();
+    return json({ ready: todo.length === 0, ...rest, findings: summarise(findings), advice, todo, ...(note && { note }) });
   }),
 );
 
@@ -315,7 +316,7 @@ server.registerTool(
         { type: "image", data: data.toString("base64"), mimeType: "image/jpeg" },
       );
     }
-    content.push({ type: "text", text: JSON.stringify({ lights: result.lights, texts: result.texts, otherViews: result.otherViews }) });
+    content.push({ type: "text", text: JSON.stringify({ lights: result.lights, texts: result.texts, otherViews: result.otherViews, ...(result.importedMeshes && { importedMeshesShownAsBoxes: result.importedMeshes }) }) });
     return { content };
   }),
 );
@@ -452,7 +453,7 @@ server.registerTool(
   "model_build",
   {
     title: "Build a Blender model",
-    description: "Runs models/<name>.py in Blender without a window: builds the mesh, bakes colour, roughness, metalness and normal maps, checks it against Roblox limits and returns one picture with four views: three-quarter, front, close-up (the head of tall things), back. Look at all four before calling a model done. The script format and every helper are in guide topic \"blender\". Read guide topic \"blender\" first.",
+    description: "Runs models/<name>.py in Blender without a window: builds the mesh, bakes colour, roughness, metalness and normal maps, checks it against Roblox limits and returns one picture with four views: three-quarter, front, close-up (the head of tall things), back. Look at all four before calling a model done. Needs Blender (optional part of setup.ps1). Read guide topic \"blender\" first.",
     inputSchema: {
       project,
       name: z.string().describe("File name in models/ without .py"),
@@ -564,7 +565,7 @@ server.registerTool(
     const blockers = check.steps.filter((s) => !s.ok).map((s) => ({ area: s.name, detail: s.detail }));
     const look = target.map && blockers.length === 0 ? await buildMap(target, { write: false }) : undefined;
     const warnings: { area: string; detail: string }[] = check.review.map((f) => ({ area: "code", detail: `${f.file}:${f.line} ${f.message}` }));
-    if (look) for (const detail of [...look.advice, ...(await photoTodo(target))]) warnings.push({ area: "map look", detail });
+    if (look) for (const detail of [...look.advice, ...(await photoTodo(target)), ...[await photoNote() ?? []].flat()]) warnings.push({ area: "map look", detail });
     const measured = check.steps.filter((s) => !s.skipped).map((s) => `${s.name}: ${s.ok ? "pass" : "FAIL"}`);
     const notMeasured = check.steps.filter((s) => s.skipped).map((s) => `${s.name}: ${s.skipped}`);
 

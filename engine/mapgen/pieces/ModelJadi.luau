@@ -34,7 +34,7 @@ local function box(b: Builder.Builder, spec: any, y0: number, back: number)
 			canCollide = spec.solid ~= false,
 			castShadow = false,
 			tags = { "ModelBlender" },
-			attributes = { Model = spec.model },
+			attributes = { Model = spec.model, Atas = if spec.top then spec.top * (spec.scale or 1) else nil },
 		})
 	)
 end

@@ -16,7 +16,7 @@ Wajib: `name`, `seed`, `spawn`. `mood`: "horror" atau "normal", menentukan batas
 - `ceiling.holes`: plafon jebol, relatif terhadap `at`; cahaya langit masuk dari situ. Taruh `debris` dan `fallen_panels` di bawahnya.
 - `rooms[].light`: `color`, `brightness`, `range`, `flicker`, `count`. `rooms[].story`: satu kalimat.
   `rooms[].needs`: daftar potongan yang wajib ada, `"hospital_bed x4"` untuk jumlah, `"ceiling_hole"` untuk plafon jebol.
-- `doors` dan `windows`: `at` di tengah tembok, `along` arah bentangnya ("x" atau "z"), `width`, `height`, `bottom` untuk jendela.
+- `doors` dan `windows`: `at` di tengah tembok, `along` arah bentangnya ("x" atau "z"), `width`, `height`, `bottom` untuk jendela. `"broken": true` pada jendela: kacanya tinggal gerigi di kusen.
 - Lantai di Y 0.3.
 
 ## Potongan

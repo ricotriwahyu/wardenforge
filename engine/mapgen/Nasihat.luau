@@ -41,6 +41,21 @@ local WORN = {
 	puddle = true,
 	planks = true,
 	undergrowth = true,
+	crack = true,
+	floor_crack = true,
+	broken_tiles = true,
+	broken_glass = true,
+	mold = true,
+	water_stain = true,
+	ceiling_stain = true,
+	scorch = true,
+	burn_mark = true,
+	moss = true,
+	wall_moss = true,
+	cobweb = true,
+	leaves = true,
+	leak = true,
+	hanging_cable = true,
 }
 local STRETCH = 13 -- lorong dinilai per penggal sepanjang ini
 local SMALLEST = { note = 0.07, poster = 0.13 }
@@ -249,7 +264,7 @@ local function rooms(layout: Schema.Layout, builder: Builder.Builder, out: { str
 		if layout.mood == "horror" and worn < 2 then
 			table.insert(
 				out,
-				`clean: {room.label} looks freshly cleaned, with {worn} kinds of decay; add 2 or more: peeling, debris, fallen_panels, papers, vines, hose, lumber, planks`
+				`clean: {room.label} looks freshly cleaned, with {worn} kinds of decay; add 2 or more that fit what happened there: peeling, crack, water_stain, mold, leak, broken_tiles, broken_glass, cobweb, debris, fallen_panels, papers, vines, planks`
 			)
 		end
 		if room.spec.needs then

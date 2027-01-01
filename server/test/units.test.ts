@@ -8,6 +8,7 @@ import { engine, mapResult } from "../src/engine.ts";
 import { loadGuides } from "../src/guides.ts";
 import { renderPlan } from "../src/preview.ts";
 import { ROOT, SKILLS } from "../src/paths.ts";
+import { judge } from "../src/photo.ts";
 import { inside } from "../src/project.ts";
 
 const rules = (source: string) => auditSource("x.luau", source).map((f) => f.rule);
@@ -37,6 +38,13 @@ test("the layout example in the guide builds without findings", async () => {
   const result = mapResult(await engine("map.build", { layout }));
   assert.ok(result.advice.every((a) => /^(empty|bare|facade|horizon|small|clean|missing|stretch|silent|yard):/.test(a)), result.advice.join("\n"));
   assert.deepEqual({ ...result, parts: 0, reachable: 0, advice: [] }, { valid: true, errors: [], findings: [], problems: [], advice: [], parts: 0, reachable: 0, written: false });
+});
+
+test("the full example leaves no advice, the short one only asks for more things", async () => {
+  const guide = (await loadGuides()).find((g) => g.name === "build-map")!;
+  const layout = JSON.parse(/```json\n([\s\S]*?)```/.exec(guide.parts.get("contoh-ruangan")!)![1]!);
+  const result = mapResult(await engine("map.build", { layout }));
+  assert.deepEqual([result.valid, result.errors, result.findings, result.problems, result.advice], [true, [], [], [], []]);
 });
 
 test("paths cannot leave the project", () => {
@@ -82,4 +90,12 @@ test("guides only name tools that exist", async () => {
   const wrong = (await loadGuides()).flatMap((g) =>
     [...g.text.matchAll(/`([a-z]+)_([a-z_]+)`/g)].filter((m) => family.has(m[1]!) && !tools.has(`${m[1]}_${m[2]}`)).map((m) => `${g.name}: ${m[0]}`));
   assert.deepEqual(wrong, []);
+});
+
+test("horror rooms have a lower light limit, and the answer names what to look for", () => {
+  assert.match(judge("rs/lorong", 105, 0, 0, "horror"), /TOO BRIGHT for horror.*by about 0\.\d\d/);
+  assert.match(judge("rs/lorong", 105, 0, 0, "normal"), /light is fine/);
+  assert.match(judge("depan rs", 105, 0, 0, "horror"), /light is fine/);
+  assert.match(judge("rs/lorong", 60, 0, 0, "horror", ["trolley"]), /find these in the picture: trolley/);
+  assert.match(judge("rs/lorong", 20, 0, 0, "horror"), /TOO DARK/);
 });
