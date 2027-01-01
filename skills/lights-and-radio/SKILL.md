@@ -7,6 +7,7 @@ description: sakelar tiap ruangan, lampu yang mati sendiri, dan radio yang meman
 Contoh jalan: `projects/kursi-turun-lengkap/src/server/Listrik.luau` (murni, ada tesnya), `src/server/Radio.luau`, `src/client/RadioRusak.luau`.
 
 ## Lampu
+- Ukur dengan `map_photo` sebelum menulis skrip lampu: terang rata-rata ruangan 35-80 dari 255. Lampu yang dibuat skrip tidak ikut terfoto.
 - Tiap ruangan punya sakelar di samping pintunya, di sisi dalam. Lampu yang terlihat di plafon adalah lampu yang menyala; tidak ada cahaya
   tanpa sumber.
 - Lampu mati sendiri karena dua sebab: hantunya baru lewat (petunjuk!) atau listrik tua (gangguan). Jangan saat pemain sembunyi atau dikejar.

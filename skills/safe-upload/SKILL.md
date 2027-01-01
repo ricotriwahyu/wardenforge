@@ -4,7 +4,7 @@ description: mengunggah model dan gambar ke Roblox tanpa membahayakan akun pemil
 ---
 # safe-upload
 
-Aset yang terunggah permanen, dan satu gambar yang dianggap melanggar menghukum AKUN, bukan asetnya. Pernah terjadi: satu gambar
+Aset yang terunggah permanen, dan satu gambar yang dianggap melanggar menghukum AKUN, bukan asetnya. Di proyek ini satu gambar
 cipratan darah layar penuh (merah, transparan, tanpa orang) mengunci akun pemiliknya beberapa menit sesudah statusnya "Approved".
 
 ## Aturan

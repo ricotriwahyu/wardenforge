@@ -90,13 +90,250 @@ T.it("ruang tanpa pintu dilaporkan", function()
 	T.truthy(string.find(report.problems[1], "kanan"))
 end)
 
-T.it("setiap potongan bersih pada empat arah hadap", function()
-	for _, facing in { "N", "E", "S", "W" } do
-		for name, entry in require("../mapgen/Pieces") :: any do
-			local spec = { type = name, at = { 25, 25 }, facing = facing, id = if entry.needsId then "p" else nil }
-			clean(base({ pieces = { spec } }))
+-- Satu kamar 24 x 24 dengan kusen, plin, balok, dan meja: tempat semua potongan dicoba.
+local FRONT: any = { N = { 0, -1 }, S = { 0, 1 }, E = { 1, 0 }, W = { -1, 0 } }
+local function stage(facing: string, piece: any, mount: string?, outdoor: boolean): any
+	local front = FRONT[facing]
+	local pieces = { piece }
+	piece.at = { 0, 20 }
+	piece.facing = facing
+	if outdoor then
+		piece.at = { front[1] * 13, 20 + front[2] * 13 }
+	elseif mount == "wall" then
+		piece.at = { -front[1] * 12, 20 - front[2] * 12 }
+	elseif mount == "small" then
+		table.insert(pieces, { type = "table", at = { 0, 20 }, facing = facing })
+	end
+	return base({
+		buildings = {
+			{
+				id = "kamar",
+				at = { 0, 20 },
+				height = 11,
+				trim = {},
+				wall = { band = { color = "#3f5a4c" } },
+				rooms = { { name = "kamar", rect = { -12, -12, 12, 12 }, light = {} } },
+				doors = { { at = { -8, -12.5 }, along = "x", width = 4, height = 7.5 } },
+				windows = { { at = { 12.5, 8 }, along = "z", width = 4, height = 3.5 } },
+			},
+		},
+		pieces = pieces,
+	})
+end
+
+T.it("setiap potongan bersih pada empat arah hadap, di tempat pasangnya", function()
+	local wrong = {}
+	for name, entry in require("../mapgen/Pieces") :: any do
+		for _, facing in { "N", "E", "S", "W" } do
+			local spec: any = { type = name, id = if entry.needsId then "p" else nil }
+			if entry.params.text then
+				spec.text = "STASIUN LAMA"
+			end
+			if entry.params.model then
+				spec.model, spec.low, spec.high = "ranjang", { -1, 0, -0.6 }, { 1, 3, 0.4 }
+			end
+			local layout = if entry.mount
+				then stage(facing, spec, entry.mount, entry.extent ~= nil and entry.extent[1] == 0)
+				else base({
+					pieces = {
+						{
+							type = name,
+							at = { 25, 25 },
+							facing = facing,
+							id = spec.id,
+							text = spec.text,
+							model = spec.model,
+							low = spec.low,
+							high = spec.high,
+						},
+					},
+				})
+			local report = audit(layout)
+			for _, finding in report.findings do
+				table.insert(wrong, `{name}/{facing} {finding.message}`)
+			end
+			for _, problem in report.problems do
+				table.insert(wrong, `{name}/{facing} {problem}`)
+			end
 		end
 	end
+	table.sort(wrong)
+	T.equal(#wrong, 0, "\n" .. table.concat(wrong, "\n", 1, math.min(#wrong, 60)))
+end)
+
+-- Ruangan percobaan yang sudah lolos audit, untuk memeriksa nasihat dan sudut foto.
+local function furnished(pieces: { any }, extra: any?): any
+	local layout = stage("N", { type = "table" }, nil)
+	layout.pieces = pieces
+	for key, value in extra or {} do
+		layout.buildings[1][key] = value
+	end
+	return layout
+end
+
+T.it("nasihat menyebut ruangan kosong, gelap, tembok polos, papan kosong, dan cerita", function()
+	local Nasihat = require("../mapgen/Nasihat")
+	local function advice(layout: any): string
+		local report, builder = audit(layout)
+		T.equal(#report.problems, 0, table.concat(report.problems, "\n"))
+		return "\n" .. table.concat(Nasihat.run(layout, builder), "\n")
+	end
+	local bare = furnished({ { type = "poster", at = { 0, 32 } } })
+	bare.buildings[1].rooms[1].light = nil
+	local text = advice(bare)
+	for _, word in
+		{
+			"empty: kamar/kamar",
+			"dark: no light",
+			"bare: kamar/kamar",
+			"blank: poster1",
+			"story: write",
+			"facade: ",
+			"horizon: ",
+			"roof: ",
+		}
+	do
+		T.equal(string.find(text, `\n{word}`, 1, true) ~= nil, true, word .. text)
+	end
+	local full = furnished({
+		{ type = "poster", at = { 0, 32 }, text = "HARAP TENANG" },
+		{ type = "lantern", at = { 0, 20 } },
+	}, { trim = {} })
+	full.buildings[1].rooms[1].story = "Penjaga pergi terburu-buru; lentera masih menyala."
+	text = advice(full)
+	T.equal(string.find(text, "blank:", 1, true), nil, text)
+	T.equal(string.find(text, "story:", 1, true), nil, text)
+	T.equal(string.find(text, "dark:", 1, true), nil, text)
+end)
+
+T.it("nasihat menagih isi yang diminta, kerusakan, dan lorong yang kosong di tengah", function()
+	local Nasihat = require("../mapgen/Nasihat")
+	local function advice(layout: any): string
+		local _, builder = audit(layout)
+		return "\n" .. table.concat(Nasihat.run(layout, builder), "\n")
+	end
+	local layout = furnished({ { type = "lantern", at = { 0, 20 } }, { type = "papers", at = { 4, 24 } } })
+	local text = advice(layout)
+	T.equal(string.find(text, "\nmood: ", 1, true) ~= nil, true, text)
+	T.equal(string.find(text, "\nplan: ", 1, true) ~= nil, true, text)
+	T.equal(string.find(text, "\nclean: ", 1, true), nil, text)
+	local room = layout.buildings[1].rooms[1]
+	layout.mood = "horror"
+	room.needs = { "lantern", "table", "chair x2", "ceiling_hole" }
+	text = advice(layout)
+	T.equal(string.find(text, "\nclean: kamar/kamar", 1, true) ~= nil, true, text)
+	T.equal(
+		string.find(text, "missing: kamar/kamar still lacks table, chair (0 of 2), ceiling_hole\n", 1, true) ~= nil,
+		true,
+		text
+	)
+	table.insert(layout.pieces, { type = "debris", at = { -4, 24 } })
+	table.insert(layout.pieces, { type = "table", at = { 0, 26 } })
+	table.insert(layout.pieces, { type = "chair", at = { 6, 20 }, grid = { count = { 2, 1 }, step = { 3, 3 } } })
+	local r = room.rect
+	layout.buildings[1].ceiling = { holes = { { r[1] + 2, r[2] + 2, r[1] + 5, r[2] + 5 } } }
+	text = advice(layout)
+	T.equal(string.find(text, "\nmissing: ", 1, true), nil, text)
+	T.equal(string.find(text, "\nclean: ", 1, true), nil, text)
+
+	local hall = {
+		name = "x",
+		seed = 1,
+		spawn = { 0, 0 },
+		mood = "horror",
+		buildings = {
+			{
+				id = "g",
+				at = { 0, 0 },
+				height = 11,
+				rooms = { { name = "lorong", rect = { -30, -4, 30, 4 }, needs = {} } },
+			},
+		},
+		pieces = {
+			{ type = "papers", at = { -25, 0 } },
+			{ type = "debris", at = { -22, 1 } },
+			{ type = "trolley", at = { -26, 2 } },
+		},
+	}
+	text = advice(hall)
+	local line = string.match(text, "\nstretch: [^\n]+") or ""
+	T.equal(string.find(line, "(-23, 0)", 1, true), nil, text)
+	T.equal(string.find(line, "(8, 0) has 0", 1, true) ~= nil, true, text)
+	local Sudut = require("../mapgen/Sudut")
+	local names = {}
+	for _, view in Sudut.run(hall :: any, select(2, audit(hall)) :: any) do
+		table.insert(names, view.name)
+	end
+	T.equal(
+		table.find(names, "g/lorong") ~= nil and table.find(names, "g/lorong 2") ~= nil,
+		true,
+		table.concat(names, ", ")
+	)
+end)
+
+T.it("poster di atas jendela ditolak, lampu menemukan mejanya, pintu mengikuti bukaan", function()
+	local report = audit(furnished({ { type = "poster", at = { 12, 28 }, facing = "W", y = 5 } }))
+	T.equal(#report.problems, 1)
+	T.equal(string.match(report.problems[1], "^wall: poster1") ~= nil, true, report.problems[1])
+	local layout = furnished({
+		{ type = "desk_lamp", at = { 4, 22 } },
+		{ type = "table", at = { 4, 22 } },
+		{ type = "door", at = { -8, 7.5 } },
+	})
+	local _, builder = audit(layout)
+	local lamp, leaf = 0, 0
+	for _, piece in builder.pieces do
+		if piece.record.name == "AlasLampu" then
+			lamp = piece.record.position.y
+		elseif piece.record.name == "DaunPintu" then
+			leaf = piece.record.size.x
+		end
+	end
+	T.equal(lamp > 2.5, true, `lampu di {lamp}`)
+	T.near(leaf, 3.7, 0.01)
+end)
+
+T.it("gedung bertingkat dengan plafon jebol bersih, dan kameranya berdiri di dalam ruangan", function()
+	local Sudut = require("../mapgen/Sudut")
+	local layout = furnished({ { type = "hospital_bed", at = { 4, 22 } } }, {
+		ceiling = { holes = { { -3, -3, 3, 3 } } },
+		upper = { floors = 3, bays = 2, sign = "RS HARAPAN", symbol = "cross", lit = { { 2, 1 } }, vines = 0.7 },
+	})
+	layout.buildings[1].rooms[1].light = nil
+	clean(layout)
+	local _, builder = audit(layout)
+	local names = {}
+	for _, view in Sudut.run(layout, builder) do
+		names[view.name] = view
+	end
+	local room = names["kamar/kamar"]
+	T.equal(math.abs(room.from[1]) < 12 and math.abs(room.from[3] - 20) < 12, true)
+	T.equal(names["depan kamar"] ~= nil and names.mulai ~= nil and names.udara ~= nil, true)
+end)
+
+T.it("tulisan dipenggal supaya hurufnya sebesar mungkin", function()
+	local Tulisan = require("../mapgen/Tulisan")
+	T.equal(Tulisan.fit("HARAP TENANG", 1.6, 2.2).text, "HARAP\nTENANG")
+	T.equal(Tulisan.fit("HARAP TENANG", 8, 1).text, "HARAP TENANG")
+end)
+
+T.it("model Blender jadi kotak seukuran modelnya, dan yang belum dibangun ditolak", function()
+	local spec =
+		{ type = "wall_model", at = { 0, 32 }, y = 5, model = "telepon", low = { -1, 0, -1.4 }, high = { 1, 3.4, 0 } }
+	local _, builder = audit(furnished({ spec }))
+	local found
+	for _, piece in builder.pieces do
+		if piece.record.name == "ModelBlender" then
+			found = piece
+		end
+	end
+	T.near(found.record.size.y, 3.4, 0.01)
+	T.near(found.record.position.y, 5.3, 0.01)
+	T.equal(found.style.attributes.Model, "telepon")
+	local errors =
+		require("../mapgen/Schema").check(furnished({ { type = "model", at = { 0, 20 }, model = "hilang" } }))
+	T.equal(#errors, 1)
+	T.equal(string.find(errors[1], "model_build", 1, true) ~= nil, true)
 end)
 
 T.it("grid di dalam denah: bersih, berdiri di lantai, kolom dan baris sesuai arah hadap", function()
@@ -202,7 +439,8 @@ end
 
 T.it("potongan yang menembus tembok atau potongan lain ditolak", function()
 	clean(kelas({ { type = "cupboard", at = { -20, 0 }, facing = "E" } }))
-	satu(kelas({ { type = "cupboard", at = { -20, -7 }, facing = "E" } }), "^overlap: cupboard1 cuts into")
+	-- Sedikit masuk ke tembok: digeser keluar sendiri.
+	clean(kelas({ { type = "cupboard", at = { -20, -7 }, facing = "E" } }))
 	satu(
 		kelas({ { type = "table", at = { 10, 0 }, facing = "S" }, { type = "table", at = { 12, 0.5 }, facing = "S" } }),
 		"^overlap: table%d cuts into table%d"

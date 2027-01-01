@@ -8,8 +8,9 @@ import { Bridge } from "./bridge.ts";
 import { engine, list, mapResult, type Finding, type PreviewShape, type ScriptReport } from "./engine.ts";
 import { loadGuides } from "./guides.ts";
 import { addKit, listKits } from "./kit.ts";
-import { findBlender, buildModel, modelPayload, writePreviews } from "./model.ts";
+import { findBlender, buildModel, modelPayload, writePreviews, modelSizes } from "./model.ts";
 import { ROOT, tool } from "./paths.ts";
+import { photograph, photoTodo } from "./photo.ts";
 import { renderPlan } from "./preview.ts";
 import {
   buildMap, buildPlace, checkProject, createProject, formatProject, inside, listProjects, listTemplates, openProject, toolchain,
@@ -27,6 +28,7 @@ const server = new McpServer(
       "Builds Roblox games as files synced to Studio with Rojo, with geometry and code checked before anything reaches Studio.",
       "Making a game, map or feature from a prompt: call guide with topic \"make-game\" first and follow it.",
       "Maps: write a layout JSON and call map_build. Never place many parts by hand with other tools; they are not audited.",
+      "A map is finished when map_build answers ready: true. Until then work through its problems, then its advice, then map_photo; look at every picture and fix what you see.",
       "Outside models (.rbxm/.rbxl): asset_import repairs geometry and removes scripts. Do not insert them directly.",
       "Work is finished when project_check passes and quality_report has no blocker, not before.",
       "This server does not run playtests, take screenshots or edit scripts in Studio; use the Roblox Studio MCP for those.",
@@ -54,6 +56,24 @@ const path = z.string().describe('Dot path in the game, e.g. "Workspace.Map"');
 const READ = { readOnlyHint: true, openWorldHint: false } as const;
 const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
 
+/**
+ * Some models fill every optional field and send "" for "not given". Treat that as the field's default,
+ * for every tool, instead of looking for a map, part or window named "".
+ */
+const register = server.registerTool.bind(server) as (name: string, config: unknown, handler: unknown) => unknown;
+server.registerTool = ((name: string, config: { inputSchema?: Record<string, z.ZodType> }, handler: (args: Record<string, unknown>, extra: unknown) => unknown) => {
+  const fields = config.inputSchema;
+  if (!fields) return register(name, config, handler);
+  return register(name, config, (args: Record<string, unknown>, extra: unknown) => {
+    const given = { ...args };
+    for (const [key, value] of Object.entries(given)) {
+      const missing = value === "" ? fields[key]?.safeParse(undefined) : undefined;
+      if (missing?.success) given[key] = missing.data;
+    }
+    return handler(given, extra);
+  });
+}) as typeof server.registerTool;
+
 // ─── Guides ───────────────────────────────────────────────────────────────────
 
 server.registerTool(
@@ -69,9 +89,10 @@ server.registerTool(
   },
   guard(async ({ topic, part }) => {
     const found = guides.find((g) => g.name === topic)!;
-    const text = part === undefined ? found.text : found.parts.get(part);
-    if (text === undefined) throw new Error(`"${topic}" has no part "${part}". Parts: ${[...found.parts.keys()].join(", ") || "none"}`);
-    return { content: [{ type: "text", text }] };
+    // Some models fill every optional field, with "" or a made-up name. Refusing them would leave them without the guide.
+    const named = part ? found.parts.get(part) : undefined;
+    const note = part && named === undefined ? `(There is no part "${part}"; parts: ${[...found.parts.keys()].join(", ") || "none"}. This is the whole guide.)\n\n` : "";
+    return { content: [{ type: "text", text: note + (named ?? found.text) }] };
   }),
 );
 for (const guide of guides) {
@@ -225,14 +246,17 @@ server.registerTool(
   {
     title: "Build and audit a map",
     description:
-      "Turns a layout into parts and audits it: z-fighting, hairline gaps, duplicates, floating parts, rooms that cannot be reached, holes in the perimeter. Output is written only when everything passes; otherwise the previous map stays.",
+      "Turns a layout into parts and audits it: z-fighting, hairline gaps, duplicates, floating parts, rooms that cannot be reached, holes in the perimeter. Output is written only when everything passes; otherwise the previous map stays. `advice` lists what still makes a valid map look empty, dark or unfinished, with the place and what to add. `ready` is true only when nothing is wrong, no advice is left and the current map has been photographed.",
     inputSchema: { project, map: z.string().optional().describe("Layout path inside the project; default is the one in roblox-mcp.json"), dryRun: z.boolean().default(false) },
     annotations: WRITE,
   },
   guard(async (args) => {
-    const result = await buildMap(await openProject(args.project), { map: args.map, write: !args.dryRun });
-    const { findings, ...rest } = result;
-    return { ...json({ ...rest, findings: summarise(findings) }), isError: !result.valid };
+    const target = await openProject(args.project);
+    const result = await buildMap(target, { map: args.map, write: !args.dryRun });
+    const { findings, advice, ...rest } = result;
+    if (!result.valid) return { ...json({ ready: false, ...rest, findings: summarise(findings), advice }), isError: true };
+    const todo = args.dryRun ? ["build without dryRun"] : advice.length ? ["work through the advice, then map_photo"] : await photoTodo(target);
+    return json({ ready: todo.length === 0, ...rest, findings: summarise(findings), advice, todo });
   }),
 );
 
@@ -248,7 +272,7 @@ server.registerTool(
     const target = await openProject(args.project);
     const map = args.map ?? target.map;
     if (!map) throw new Error("the project has no map; pass map");
-    const raw = await engine("map.preview", { path: inside(target, map) });
+    const raw = await engine("map.preview", { path: inside(target, map), models: await modelSizes(target) });
     const result = mapResult(raw);
     if (result.errors.length > 0) return { ...json({ errors: result.errors }), isError: true };
     const layout = JSON.parse(await readFile(inside(target, map), "utf8")) as { spawn: [number, number] };
@@ -261,6 +285,37 @@ server.registerTool(
       { type: "image", data: plan.png.toString("base64"), mimeType: "image/png" },
       { type: "text", text: JSON.stringify({ bounds: plan.bounds, studsPerPixel: Number(plan.studsPerPixel.toFixed(3)), parts: result.parts, valid: result.valid }) },
     ];
+    return { content };
+  }),
+);
+
+server.registerTool(
+  "map_photo",
+  {
+    title: "Photograph the map at player height",
+    description:
+      "Returns pictures of the map taken from inside every room, in front of the building and from the spawn, with its lights and the writing on its signs. No Studio needed. Each picture comes with measured brightness and a verdict. Look at every picture before saying a map is done: is the light readable, are walls bare, does something block the view, can signs be read, does the story show? Lights and text that scripts create while playing are not in the pictures. Takes 10 to 40 seconds; needs Blender.",
+    inputSchema: {
+      project,
+      map: z.string().optional(),
+      views: z.array(z.string()).optional().describe("Names of views to take again, e.g. after fixing one room. Default: rooms first, then outside, at most 8"),
+      camera: z.object({ from: z.array(z.number()).length(3), to: z.array(z.number()).length(3) }).optional().describe("Your own camera position and target, in studs"),
+      time: z.enum(["night", "dusk"]).default("night"),
+    },
+    annotations: WRITE,
+  },
+  guard(async (args) => {
+    const { project: name, ...options } = args;
+    const result = await photograph(await openProject(name), { ...options, width: 960 });
+    const content: Content = [];
+    for (const photo of result.photos) {
+      const data = await readFile(photo.file);
+      content.push(
+        { type: "text", text: `${photo.name}: brightness ${photo.brightness}/255, ${photo.black}% black. ${photo.verdict}` },
+        { type: "image", data: data.toString("base64"), mimeType: "image/jpeg" },
+      );
+    }
+    content.push({ type: "text", text: JSON.stringify({ lights: result.lights, texts: result.texts, otherViews: result.otherViews }) });
     return { content };
   }),
 );
@@ -297,7 +352,7 @@ server.registerTool(
     inputSchema: {
       project,
       file,
-      name: z.string().regex(/^[A-Za-z0-9_-]{1,60}$/).optional().describe("Name in the game; default is the file name"),
+      name: z.string().regex(/^[A-Za-z0-9_-]{0,60}$/).optional().describe("Name in the game; default is the file name"),
       anchor: z.boolean().default(true),
       keepScripts: z.boolean().default(false).describe("Only after reading every script; refused while a high-severity hit exists"),
     },
@@ -397,7 +452,7 @@ server.registerTool(
   "model_build",
   {
     title: "Build a Blender model",
-    description: "Runs models/<name>.py in Blender without a window: builds the mesh, bakes colour, roughness, metalness and normal maps, checks it against Roblox limits and returns a photo. Needs Blender (optional part of setup.ps1). Read guide topic \"blender\" first.",
+    description: "Runs models/<name>.py in Blender without a window: builds the mesh, bakes colour, roughness, metalness and normal maps, checks it against Roblox limits and returns one picture with four views: three-quarter, front, close-up (the head of tall things), back. Look at all four before calling a model done. The script format and every helper are in guide topic \"blender\". Read guide topic \"blender\" first.",
     inputSchema: {
       project,
       name: z.string().describe("File name in models/ without .py"),
@@ -507,7 +562,9 @@ server.registerTool(
     const target = await openProject(args.project);
     const check = await checkProject(target);
     const blockers = check.steps.filter((s) => !s.ok).map((s) => ({ area: s.name, detail: s.detail }));
+    const look = target.map && blockers.length === 0 ? await buildMap(target, { write: false }) : undefined;
     const warnings: { area: string; detail: string }[] = check.review.map((f) => ({ area: "code", detail: `${f.file}:${f.line} ${f.message}` }));
+    if (look) for (const detail of [...look.advice, ...(await photoTodo(target))]) warnings.push({ area: "map look", detail });
     const measured = check.steps.filter((s) => !s.skipped).map((s) => `${s.name}: ${s.ok ? "pass" : "FAIL"}`);
     const notMeasured = check.steps.filter((s) => s.skipped).map((s) => `${s.name}: ${s.skipped}`);
 

@@ -12,11 +12,24 @@ folder MCP ini, sekitar 400 MB, tanpa menyentuh Blender yang sudah ada. Tanpa Bl
 
 ## Alur
 1. Tulis `models/<nama>.py` berisi `def build(kit):`. Fungsi bersama taruh di `models/_<nama>.py`.
-2. `model_build` dengan `texture: 512` untuk draf. Lihat gambarnya dari muka, samping, dan dekat. Ulangi.
+2. `model_build` dengan `texture: 512` untuk draf. Gambarnya memuat empat sudut: serong, depan, dekat, belakang. Lihat semuanya, perbaiki, ulangi.
 3. `texture: 1024` untuk hasil akhir. Di bawah 20.000 segitiga per model.
 4. `project_build { preview_models: true }` membuat place `-pratinjau.rbxl` yang menampilkan modelnya di Studio **tanpa mengunggah**.
    `studio_model` menaruh satu model di place yang sedang terbuka, `over` untuk membandingkan dengan versi part-nya.
 5. Unggah hanya setelah pemilik setuju. Aset yang terunggah tidak bisa dihapus lewat API dan ikut dimoderasi.
+
+## Menaruhnya di map
+```json
+{ "type": "model", "model": "ranjang", "at": [4, 12], "facing": "S" },
+{ "type": "wall_model", "model": "telepon", "at": [-10, 3], "y": 5 },
+{ "type": "small_model", "model": "botol_obat", "at": [4.6, 12.4], "scale": 0.8 }
+```
+Di layout, bersama potongan lain (`build-map`). Ukurannya dibaca dari modelnya, jadi `model_build` dulu. `map_photo` menampilkan bentuk
+aslinya. Di game, panggil `ModelMap.mulai()` di klien. Pilih 3 sampai 6 benda yang paling dekat dengan mata dan paling penting untuk
+cerita, bukan semuanya; pakai ulang modelnya dengan `yaw` dan `scale` berbeda.
+Yang layak: benda 1.5 stud atau lebih yang tampak di foto ruangannya, menggantikan potongan bawaan (mesin, ranjang, kursi roda, meja).
+Gembok atau kancing tidak mengubah apa pun. Benda besar sekitar 3.000 sampai 10.000 segitiga; di bawah 2.000 biasanya masih berupa balok.
+Sesudah ditaruh, foto ruangannya: kalau modelnya tidak langsung terlihat, pindahkan.
 
 ## Kit
 ```python
@@ -62,6 +75,8 @@ Peringatan "Failed to create empty EditableImage" berasal dari pengukuran ini. H
 Uji sekali: panggil `ModelBlender.ambil` untuk SEMUA nama dan hitung yang `nil`.
 
 ## Makhluk yang seram
+Hantu, orang, dan hewan: baca part `makhluk` dulu (cara memahat muka, tangan, kain, rambut, dengan contoh yang jalan).
+Bagian di bawah ini untuk makhluk yang bergerak.
 - Pecah jadi badan, muka, rambut, dan lengan, lalu beri tulang: pinggul, dada, leher, siku, pergelangan, jari, rok, rambut, rahang.
   Lengan yang hanya punya sendi bahu dan gaun satu balok terlihat kaku, sebagus apa pun teksturnya.
 - Tiap sendi memakai pegas dengan kekakuan berbeda. Rambut dan jari tertinggal lalu menyusul; itu yang membuatnya hidup.

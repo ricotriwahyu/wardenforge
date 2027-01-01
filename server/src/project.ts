@@ -3,6 +3,7 @@ import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { codeAudit, type CodeFinding } from "./codeAudit.ts";
 import { addKit } from "./kit.ts";
 import { engine, mapResult, type MapResult } from "./engine.ts";
+import { modelSizes } from "./model.ts";
 import { CACHE, PROJECTS, ROOT, TEMPLATES, tool } from "./paths.ts";
 import { plain, run } from "./run.ts";
 
@@ -90,7 +91,7 @@ export async function buildMap(project: Project, options: { map?: string; write:
   const path = inside(project, map);
   const output = inside(project, project.mapOutput);
   if (options.write) await mkdir(join(output, ".."), { recursive: true });
-  return { ...mapResult(await engine("map.build", { path, output: options.write ? output : undefined })), path };
+  return { ...mapResult(await engine("map.build", { path, models: await modelSizes(project), output: options.write ? output : undefined })), path };
 }
 
 export interface Step {

@@ -7,6 +7,7 @@
 
 local Atap = require("./Atap")
 local Builder = require("../Builder")
+local Gedung = require("./Gedung")
 local Palette = require("../Palette")
 local Rects = require("../Rects")
 
@@ -27,6 +28,8 @@ export type Spec = {
 	floor: any?,
 	ceiling: any?,
 	roof: string?,
+	trim: any?,
+	upper: any?,
 }
 
 local Denah = {}
@@ -124,6 +127,97 @@ function Denah.build(b: Builder.Builder, spec: Spec)
 		end
 	end
 
+	-- Kusen, kisi jendela, plin, dan balok plafon. Inilah yang membedakan ruangan dari kotak.
+	if spec.trim then
+		local wood = finish(spec.trim, "#3a2a1c", "Wood")
+		local function frame(o: Opening, y0: number, sill: boolean)
+			local half, y1, thick = o.width / 2, y0 + o.height, t / 2 + 0.12
+			local function piece(name: string, a0: number, low: number, a1: number, high: number, deep: number)
+				if o.along == "x" then
+					b:box(name, o.at[1] + a0, low, o.at[2] - deep, o.at[1] + a1, high, o.at[2] + deep, wood)
+				else
+					b:box(name, o.at[1] - deep, low, o.at[2] + a0, o.at[1] + deep, high, o.at[2] + a1, wood)
+				end
+			end
+			local low = if sill then y0 - 0.25 else base
+			piece("Kusen", -half - 0.25, low, -half + 0.1, y1 - 0.1, thick)
+			piece("Kusen", half - 0.1, low, half + 0.25, y1 - 0.1, thick)
+			piece("AmbangKusen", -half - 0.4, y1 - 0.1, half + 0.4, y1 + 0.25, thick + 0.08)
+			if sill then
+				piece("AmbangJendela", -half + 0.1, y0 - 0.25, half - 0.1, y0 + 0.08, thick + 0.2)
+				local mid = (y0 + y1) / 2
+				piece("KisiJendela", -0.07, y0 + 0.08, 0.07, y1 - 0.1, 0.2)
+				if o.height >= 2.5 then
+					piece("KisiJendela", -half + 0.1, mid - 0.07, half - 0.1, mid + 0.07, 0.15)
+				end
+			end
+		end
+		for _, door in spec.doors or {} do
+			frame(door, base, false)
+		end
+		for _, window in spec.windows or {} do
+			frame(window, base + (window.bottom or 3), true)
+		end
+		for i, room in spec.rooms do
+			local r = rooms[i]
+			local inner = { x0 = r.x0 + 0.12, y0 = r.y0 + 0.12, x1 = r.x1 - 0.12, y1 = r.y1 - 0.12 }
+			local gaps = { inner }
+			for _, door in spec.doors or {} do
+				local half, deep = door.width / 2 + 0.25, t / 2 + 0.3
+				local dx, dz = if door.along == "x" then half else deep, if door.along == "x" then deep else half
+				table.insert(
+					gaps,
+					{ x0 = door.at[1] - dx, y0 = door.at[2] - dz, x1 = door.at[1] + dx, y1 = door.at[2] + dz }
+				)
+			end
+			for _, strip in Rects.combine({ r }, gaps) do
+				if strip.x1 - strip.x0 > 0.05 and strip.y1 - strip.y0 > 0.05 then
+					b:box("Plin", strip.x0, base, strip.y0, strip.x1, base + 0.5, strip.y1, wood)
+				end
+			end
+			if spec.ceiling ~= false then
+				-- Balok melintang sisi pendek, menghindari lampu di tengah ruangan.
+				local wide, deep = r.x1 - r.x0, r.y1 - r.y0
+				local long = math.max(wide, deep)
+				local lights = if room.light then room.light.count or 1 else 0
+				local beams = math.max(2, math.floor(long / 7))
+				for n = 1, beams do
+					local shift = (n - 0.5) / beams * long
+					local clash = false
+					for k = 1, lights do
+						clash = clash or math.abs(shift - long * (k - 0.5) / lights) < 1.3
+					end
+					if clash then
+						continue
+					end
+					if wide >= deep then
+						b:box(
+							"BalokPlafon",
+							r.x0 + shift - 0.25,
+							top - 0.45,
+							r.y0,
+							r.x0 + shift + 0.25,
+							top,
+							r.y1,
+							wood
+						)
+					else
+						b:box(
+							"BalokPlafon",
+							r.x0,
+							top - 0.45,
+							r.y0 + shift - 0.25,
+							r.x1,
+							top,
+							r.y0 + shift + 0.25,
+							wood
+						)
+					end
+				end
+			end
+		end
+	end
+
 	local wallStyle = finish(spec.wall, "#7d7a70", "Plaster")
 	-- Cat bawah tembok: lapisnya dipotong, bukan ditumpuk, jadi tidak ada muka yang berebut.
 	local band = spec.wall and spec.wall.band
@@ -151,9 +245,74 @@ function Denah.build(b: Builder.Builder, spec: Spec)
 	end
 	if spec.ceiling ~= false then
 		local ceilingStyle = finish(spec.ceiling, "#4b4a46", "Concrete")
-		for _, r in Rects.combine(outer, {}) do
+		local holes = {}
+		for _, hole in (spec.ceiling or {}).holes or {} do
+			table.insert(holes, toRect(hole))
+		end
+		-- Plafon jebol: langit pucat di atasnya, cahaya jatuh ke lantai, kayu patah melintang.
+		for i, h in holes do
+			local x, z = (h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2
+			local sky = spec.ceiling.sky or "#9fb4c4"
+			local rim = Palette.style("#2b2925", "Wood")
+			b:box(
+				"LangitJebol",
+				h.x0 - 0.3,
+				top + 2,
+				h.y0 - 0.3,
+				h.x1 + 0.3,
+				top + 2.2,
+				h.y1 + 0.3,
+				Palette.style(sky, "Neon", {
+					castShadow = false,
+					canCollide = false,
+					children = { Palette.spot(sky, spec.height * 2.4, 3, true) },
+				})
+			)
+			b:box("TepiJebol", h.x0 - 0.3, top + 0.6, h.y0 - 0.3, h.x1 + 0.3, top + 2, h.y0, rim)
+			b:box("TepiJebol", h.x0 - 0.3, top + 0.6, h.y1, h.x1 + 0.3, top + 2, h.y1 + 0.3, rim)
+			b:box("TepiJebol", h.x0 - 0.3, top + 0.6, h.y0, h.x0, top + 2, h.y1, rim)
+			b:box("TepiJebol", h.x1, top + 0.6, h.y0, h.x1 + 0.3, top + 2, h.y1, rim)
+			local wide = h.x1 - h.x0
+			b:box("KayuPatah", h.x0, top + 0.1, z - 0.12, h.x0 + wide * 0.6, top + 0.35, z + 0.12, rim)
+			b:beam(
+				"KayuPatah",
+				vector.create(h.x1, top + 0.3, z + 0.5),
+				vector.create(x + (i % 2) * 0.6, top - 2.4, z + 0.9),
+				0.2,
+				0.3,
+				rim
+			)
+		end
+		for _, r in Rects.combine(outer, holes) do
 			b:box("Ceiling", r.x0, top, r.y0, r.x1, top + 0.6, r.y1, ceilingStyle)
 		end
+	end
+
+	if spec.upper then
+		local r = { x0 = math.huge, y0 = math.huge, x1 = -math.huge, y1 = -math.huge }
+		for _, o in outer do
+			r.x0, r.y0, r.x1, r.y1 =
+				math.min(r.x0, o.x0), math.min(r.y0, o.y0), math.max(r.x1, o.x1), math.max(r.y1, o.y1)
+		end
+		local deck = top + (if #((spec.ceiling or {}).holes or {}) > 0 then 2.2 else 0.6)
+		if deck > top + 0.6 then
+			-- Rongga di atas plafon jebol ditutup balok keliling.
+			for _, ring in Rects.combine({ r }, { { x0 = r.x0 + 1, y0 = r.y0 + 1, x1 = r.x1 - 1, y1 = r.y1 - 1 } }) do
+				b:box(
+					"BalokKeliling",
+					ring.x0,
+					top + 0.6,
+					ring.y0,
+					ring.x1,
+					deck,
+					ring.y1,
+					Palette.style("#5f5d55", "Concrete")
+				)
+			end
+		end
+		b:within("Atas", 0, 0, 0, function()
+			Gedung.build(b, spec, r, deck)
+		end)
 	end
 
 	if spec.roof then

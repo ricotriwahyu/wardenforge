@@ -2,12 +2,15 @@
 -- Layout (makna) -> daftar part (geometri). Deterministik: seed sama, hasil sama.
 
 local Builder = require("./Builder")
+local Cari = require("./Cari")
 local Denah = require("./pieces/Denah")
 local Gardu = require("./pieces/Gardu")
 local Palette = require("./Palette")
 local Pieces = require("./Pieces")
 local Rects = require("./Rects")
 local Schema = require("./Schema")
+local Solid = require("../geometry/Solid")
+local Tulisan = require("./Tulisan")
 
 type Rect = Rects.Rect
 type B = Builder.Builder
@@ -215,23 +218,76 @@ local function fences(b: B, layout: Schema.Layout)
 	end)
 end
 
+-- Setinggi ini benda masih dianggap meja atau rak, bukan loteng.
+local REACH = 5.5
+
 -- Part bebas untuk hal yang belum punya potongan. Tetap melewati audit yang sama.
 local function freeParts(b: B, list: { any })
 	for _, part in list do
+		if part.from then
+			local a, c, thick = part.from, part.to, part.thickness or 0.3
+			b:within(part.group or "Bebas", 0, 0, 0, function()
+				b:beam(
+					part.name,
+					vector.create(a[1], a[2], a[3]),
+					vector.create(c[1], c[2], c[3]),
+					thick,
+					thick,
+					Palette.style(part.color or "#3a2a1c", part.material or "Wood", {
+						canCollide = part.canCollide,
+						tags = part.tags,
+					})
+				)
+			end)
+			continue
+		end
 		local r = part.rotation or { 0, 0, 0 }
+		local size = vector.create(part.size[1], part.size[2], part.size[3])
+		local x, y, z = part.position[1], part.position[2], part.position[3]
+		if part.on then
+			-- Berdiri di atas apa pun yang ada di bawahnya: meja, lantai, atau tanah.
+			y = Cari.surface(b.pieces, x, z, -4, math.max(y, REACH)) + size.y / 2
+		end
+		local children = {}
+		if part.text then
+			children = Tulisan.onBox(part.text, size, part.textColor, part.textFace)
+		end
+		local light = part.light
+		if light then
+			table.insert(
+				children,
+				if light.type == "spot"
+					then Palette.spot(
+						light.color or "#ffd9a0",
+						light.range or 24,
+						light.brightness or 1.5,
+						light.shadow == true
+					)
+					else Palette.point(light.color or "#ffd9a0", light.range or 16, light.brightness or 1, true)
+			)
+			if light.type == "spot" then
+				children[#children].properties.Face = light.face or "Bottom"
+				children[#children].properties.Angle = light.angle or 90
+			end
+		end
+		local tags = if part.tags then table.clone(part.tags) else {}
+		if light and light.flicker then
+			table.insert(tags, "FlickerLight")
+		end
 		b:within(part.group or "Bebas", 0, 0, 0, function()
 			b:add(
 				part.name,
 				part.shape or "Block",
-				vector.create(part.position[1], part.position[2], part.position[3]),
-				vector.create(part.size[1], part.size[2], part.size[3]),
+				vector.create(x, y, z),
+				size,
 				vector.create(r[1], r[2], r[3]),
 				Palette.style(part.color or "#8a8a8a", part.material or "SmoothPlastic", {
+					children = if #children > 0 then children else nil,
 					transparency = part.transparency,
 					canCollide = part.canCollide,
 					castShadow = part.castShadow,
 					reflectance = part.reflectance,
-					tags = part.tags,
+					tags = if #tags > 0 then tags else nil,
 					attributes = part.attributes,
 				})
 			)
@@ -280,6 +336,154 @@ function Build.expand(pieces: { any }): { any }
 	return out
 end
 
+-- Menempelkan potongan dinding ke muka tembok terdekat. Tanpa `facing`, arahnya dicari sendiri.
+-- Mengembalikan tempat barunya, atau alasan ia tidak bisa dipasang.
+local function onWall(b: B, spec: any, entry: any, floor: number): ({ at: { number }, yaw: number }?, string?)
+	local extent = entry.extent :: { number }
+	local wide, high = spec.width or extent[1], spec.height or extent[2]
+	if entry.over then
+		-- Yang menutup bukaan bertumpu pada tembok di sekelilingnya.
+		wide, high = wide + 0.7, high + 0.7
+	elseif extent[1] == 0 then
+		wide, high = 0, 0
+	end
+	local y = floor + (if extent[1] == 0 then spec.height or 8.6 else spec.y or entry.y or 5)
+	local yaws = if spec.facing or spec.yaw then { Schema.yaw(spec) } else { 0, 90, 180, 270 }
+	local best: number?, bestYaw, whole = nil, 0, false
+	for _, yaw in yaws do
+		local a = math.rad(yaw)
+		local back, right = vector.create(math.sin(a), 0, math.cos(a)), vector.create(math.cos(a), 0, -math.sin(a))
+		local distances: { number }, missing = {}, 0
+		for _, u in { -0.5, 0, 0.5 } do
+			for _, w in { -0.5, 0, 0.5 } do
+				local from = vector.create(spec.at[1], y + w * high, spec.at[2]) + right * (u * wide) - back * 1.5
+				local d = Cari.ray(
+					b.pieces,
+					from,
+					back,
+					3.6,
+					if entry.over or extent[1] == 0 then Cari.wall else Cari.wallOrFrame
+				)
+				if d then
+					table.insert(distances, d)
+				else
+					missing += 1
+				end
+			end
+		end
+		if #distances == 0 then
+			continue
+		end
+		local near = math.min(table.unpack(distances))
+		local flat = missing == 0
+		for _, d in distances do
+			flat = flat and d - near < 0.3
+		end
+		if best == nil or math.abs(near - 1.5) < math.abs(best - 1.5) then
+			best, bestYaw, whole = near, yaw, flat or entry.over == true or extent[1] == 0
+		end
+	end
+	if best == nil then
+		return nil, "has no wall within 2 studs behind it; put `at` on the wall face and point `facing` into the room"
+	end
+	if not whole then
+		return nil,
+			string.format(
+				"needs %.1f x %.1f studs of flat wall at height %.1f, but hangs over an opening, a corner or the wall's end; move it along the wall, change y, or make it smaller",
+				wide,
+				high,
+				spec.y or entry.y or 5
+			)
+	end
+	local a = math.rad(bestYaw)
+	local shift = best - 1.5
+	return { at = { spec.at[1] + math.sin(a) * shift, spec.at[2] + math.cos(a) * shift }, yaw = bestYaw }, nil
+end
+
+-- Daun pintu mengambil ukuran dan arah dari bukaan terdekat.
+local function doorway(layout: Schema.Layout, at: { number }): any?
+	local found, nearest = nil, 2
+	for _, building in layout.buildings or {} do
+		local yaw = Schema.yaw(building)
+		local cos, sin = math.cos(math.rad(yaw)), math.sin(math.rad(yaw))
+		for _, door in building.doors or {} do
+			local x = building.at[1] + door.at[1] * cos + door.at[2] * sin
+			local z = building.at[2] - door.at[1] * sin + door.at[2] * cos
+			local d = math.max(math.abs(x - at[1]), math.abs(z - at[2]))
+			if d < nearest then
+				nearest = d
+				found = {
+					base = building.base or 0.3,
+					at = { x, z },
+					yaw = yaw + (if door.along == "z" then 90 else 0),
+					width = door.width,
+					height = door.height,
+				}
+			end
+		end
+	end
+	return found
+end
+
+-- Plin dihentikan di balik perabot yang merapat ke tembok, seperti tukang memasangnya.
+local function skirting(b: B)
+	local strips: { [number]: boolean }, others: { Solid.Solid } = {}, {}
+	for i, piece in b.pieces do
+		if piece.record.name == "Plin" then
+			strips[i] = true
+		elseif not string.match(piece.group, "^Bangunan") and not string.match(piece.group, "^Lahan") then
+			table.insert(others, Solid.fromRecord(piece.record, i))
+		end
+	end
+	if next(strips) == nil then
+		return
+	end
+	local kept: { Builder.Piece } = {}
+	for i, piece in b.pieces do
+		if not strips[i] then
+			table.insert(kept, piece)
+			continue
+		end
+		local r = piece.record
+		local alongX = r.size.x >= r.size.z
+		local axis = if alongX then r.right else r.back
+		local half = (if alongX then r.size.x else r.size.z) / 2
+		local spans = { { -half, half } }
+		local box = Solid.fromRecord(r, i)
+		for _, solid in others do
+			if Solid.touches(box, solid, 0.1) then
+				local low, high = math.huge, -math.huge
+				for _, p in solid.points do
+					local d = vector.dot(p - r.position, axis)
+					low, high = math.min(low, d - 0.12), math.max(high, d + 0.12)
+				end
+				local rest = {}
+				for _, span in spans do
+					if span[1] < low then
+						table.insert(rest, { span[1], math.min(span[2], low) })
+					end
+					if span[2] > high then
+						table.insert(rest, { math.max(span[1], high), span[2] })
+					end
+				end
+				spans = rest
+			end
+		end
+		for _, span in spans do
+			local long = span[2] - span[1]
+			if long > 0.3 then
+				local record = table.clone(r)
+				record.position = r.position + axis * ((span[1] + span[2]) / 2)
+				record.size = if alongX
+					then vector.create(long, r.size.y, r.size.z)
+					else vector.create(r.size.x, r.size.y, long)
+				table.insert(kept, { group = piece.group, record = record, style = piece.style } :: any)
+			end
+		end
+	end
+	b.pieces = kept
+end
+
 function Build.run(layout: Schema.Layout): Builder.Builder
 	local b = Builder.new()
 	local random = randomizer(layout.seed)
@@ -320,10 +524,87 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 
 	local posts = Build.posts(layout)
 	local containers = { house = "Rumah", guard_post = "Gardu", drum_post = "Gardu" }
-	for i, spec in Build.expand(layout.pieces or {}) do
+	local expanded = Build.expand(layout.pieces or {})
+	-- Perabot yang sedikit masuk ke tembok digeser keluar, seperti orang merapatkannya ke tembok.
+	local function settle(first: number, yaw: number)
+		local walls: { Solid.Solid } = {}
+		for i = 1, first - 1 do
+			if Cari.wallOrFrame(b.pieces[i]) then
+				table.insert(walls, Solid.fromRecord(b.pieces[i].record, i))
+			end
+		end
+		local mine = {}
+		for i = first, #b.pieces do
+			table.insert(mine, b.pieces[i].record)
+		end
+		local function clear(shift: vector): boolean
+			for _, record in mine do
+				local moved = table.clone(record)
+				moved.position += shift
+				local solid = Solid.fromRecord(moved, 0)
+				for _, wall in walls do
+					if Solid.touches(solid, wall, -0.02) then
+						return false
+					end
+				end
+			end
+			return true
+		end
+		if clear(vector.zero) then
+			return
+		end
+		local a = math.rad(yaw)
+		local ahead, right = vector.create(-math.sin(a), 0, -math.cos(a)), vector.create(math.cos(a), 0, -math.sin(a))
+		for step = 1, 16 do
+			for _, direction in { ahead, right, -right, -ahead } do
+				local shift = direction * (step * 0.1)
+				if clear(shift) then
+					for _, record in mine do
+						record.position += shift
+					end
+					return
+				end
+			end
+		end
+	end
+	local function place(i: number, spec: any)
+		local entry = Pieces[spec.type]
+		local label = spec.id or `{spec.type}{i}`
+		local at, yaw, floor = spec.at, Schema.yaw(spec), floorAt(spec.at)
+		local y = floor + (spec.y or 0)
+		if entry.mount == "wall" then
+			local spot, why = onWall(b, spec, entry, floor)
+			if spot == nil then
+				table.insert(b.problems, `wall: {label} at ({spec.at[1]}, {spec.at[2]}) {why}`)
+				return
+			end
+			at, yaw = spot.at, spot.yaw
+			y = floor + (if (entry.extent :: { number })[1] == 0 then 0 else spec.y or entry.y or 5)
+		elseif entry.mount == "ceiling" then
+			local up = Cari.ray(b.pieces, vector.create(at[1], y + 3, at[2]), vector.create(0, 1, 0), 40, Cari.overhead)
+			if up == nil then
+				table.insert(b.problems, `ceiling: {label} at ({at[1]}, {at[2]}) has nothing above it to hang from`)
+				return
+			end
+			y += 3 + up
+		elseif entry.mount == "small" and spec.y == nil then
+			y = Cari.surface(b.pieces, at[1], at[2], floor, floor + REACH)
+		elseif spec.type == "door" then
+			local opening = doorway(layout, at)
+			if opening then
+				spec = table.clone(spec)
+				spec.width, spec.height = opening.width, opening.height
+				at = opening.at
+				y = opening.base
+				-- `facing` memilih ke sisi mana daunnya membuka.
+				yaw = opening.yaw + (if spec.facing and math.cos(math.rad(yaw - opening.yaw)) < -0.5 then 180 else 0)
+			end
+		end
+		b.placed[label] = { at = at, yaw = yaw }
+		local first = #b.pieces + 1
 		local container = (containers :: any)[spec.type] or "Properti"
 		b:within(container, 0, 0, 0, function()
-			b:within(spec.id or `{spec.type}{i}`, spec.at[1], spec.at[2], Schema.yaw(spec), function()
+			b:within(label, at[1], at[2], yaw, function()
 				if spec.type == "house" then
 					b.groups[b.group] = {
 						tags = { "Rumah" },
@@ -343,10 +624,25 @@ function Build.run(layout: Schema.Layout): Builder.Builder
 					end
 					b.groups[b.group] = { tags = spec.tags or group.tags, attributes = attributes }
 				end
-				Pieces[spec.type].build(b, spec, random)
-			end, floorAt(spec.at))
+				entry.build(b, spec, random)
+			end, y)
+			if floor > 0 and entry.mount == nil and spec.type ~= "door" and not spec.overlaps then
+				settle(first, yaw)
+			end
 		end)
 	end
+	-- Barang kecil paling akhir: mejanya harus sudah berdiri.
+	for i, spec in expanded do
+		if Pieces[spec.type].mount ~= "small" then
+			place(i, spec)
+		end
+	end
+	for i, spec in expanded do
+		if Pieces[spec.type].mount == "small" then
+			place(i, spec)
+		end
+	end
+	skirting(b)
 	b:within("Listrik", 0, 0, 0, function()
 		lamps(b, layout)
 	end)

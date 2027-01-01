@@ -24,12 +24,15 @@ export type Layout = {
 	buildings: { any }?,
 	parts: { any }?,
 	rules: { nearestPost: boolean? }?,
+	mood: string?,
 }
 
 local Schema = {}
 
 local FACING: { [string]: number } = { N = 0, W = 90, S = 180, E = 270 }
 local SHAPES = { Block = true, Wedge = true, CornerWedge = true, Cylinder = true, Ball = true }
+local FACES = { Front = true, Back = true, Left = true, Right = true, Top = true, Bottom = true }
+local NUMBERS = { "y", "height", "depth", "drop", "tilt", "count", "spread", "rise", "fill", "range", "brightness" }
 local KEYS = {
 	name = true,
 	seed = true,
@@ -45,6 +48,7 @@ local KEYS = {
 	buildings = true,
 	parts = true,
 	rules = true,
+	mood = true,
 }
 
 function Schema.yaw(spec: any): number
@@ -109,6 +113,16 @@ function Schema.check(raw: any): { string }
 			fail(`{path}.material`, `"{item.material}" is not an Enum.Material usable on parts`)
 		end
 	end
+	local function words(path: string, item: any)
+		if item.text ~= nil and (type(item.text) ~= "string" or not string.find(item.text, "%S")) then
+			fail(`{path}.text`, "must be text")
+		end
+		for _, key in { "textColor", "lightColor" } do
+			if item[key] ~= nil and not string.match(tostring(item[key]), "^#%x%x%x%x%x%x$") then
+				fail(`{path}.{key}`, "must be #rrggbb")
+			end
+		end
+	end
 	local function list(path: string, value: any, each: (path: string, item: any) -> ())
 		if value == nil then
 			return
@@ -141,6 +155,9 @@ function Schema.check(raw: any): { string }
 		fail("seed", "required number, so rebuilds are identical")
 	end
 	numbers("spawn", raw.spawn, 2)
+	if raw.mood ~= nil and raw.mood ~= "horror" and raw.mood ~= "normal" then
+		fail("mood", '"horror" (decayed and dim) or "normal"')
+	end
 
 	if raw.ground ~= nil then
 		if type(raw.ground) ~= "table" then
@@ -196,6 +213,19 @@ function Schema.check(raw: any): { string }
 			fail(`{path}.type`, `"{piece.type}" is unknown. Options: {table.concat(known, ", ")}`)
 			return
 		end
+		if string.match(piece.type, "model$") then
+			if type(piece.model) ~= "string" then
+				fail(`{path}.model`, "required: the name of a model built with model_build")
+			elseif type(piece.low) ~= "table" or type(piece.high) ~= "table" then
+				fail(
+					`{path}.model`,
+					`"{piece.model}" has not been built yet; write models/{piece.model}.py and call model_build`
+				)
+			end
+			if piece.scale ~= nil then
+				positive(`{path}.scale`, piece.scale, 0.05)
+			end
+		end
 		if entry.needsId then
 			unique(path, piece.id)
 		end
@@ -227,7 +257,32 @@ function Schema.check(raw: any): { string }
 			end
 		end
 		if piece.width ~= nil then
-			positive(`{path}.width`, piece.width, 3)
+			positive(`{path}.width`, piece.width, if entry.mount or piece.type == "door" or piece.model then 0.4 else 3)
+		end
+		for _, key in NUMBERS do
+			if piece[key] ~= nil and type(piece[key]) ~= "number" then
+				fail(`{path}.{key}`, "must be a number")
+			end
+		end
+		for _, key in { "height", "depth" } do
+			if type(piece[key]) == "number" and piece[key] < 0.4 then
+				fail(`{path}.{key}`, "must be a number >= 0.4")
+			end
+		end
+		words(path, piece)
+		if piece.type ~= "house" then
+			look(path, { color = piece.color })
+		end
+		if piece.type == "rug" and piece.size ~= nil and numbers(`{path}.size`, piece.size, 2) then
+			if piece.size[1] < 1 or piece.size[2] < 1 then
+				fail(`{path}.size`, "min [1, 1]")
+			end
+		end
+		if piece.type == "puddle" and piece.size ~= nil then
+			positive(`{path}.size`, piece.size, 1)
+		end
+		if piece.type == "porch" and piece.roof ~= nil and Palette.atap[piece.roof] == nil then
+			fail(`{path}.roof`, '"genteng" or "seng"')
 		end
 		if piece.type == "house" then
 			look(path, { color = piece.color })
@@ -256,7 +311,10 @@ function Schema.check(raw: any): { string }
 			positive(`{path}.thickness`, building.thickness, 0.4)
 		end
 		local tall = positive(`{path}.height`, building.height, 7)
-		for _, key in { "wall", "floor", "ceiling" } do
+		if building.trim ~= nil and type(building.trim) ~= "table" then
+			fail(`{path}.trim`, "must be { color?, material? }")
+		end
+		for _, key in { "wall", "floor", "ceiling", "trim" } do
 			look(`{path}.{key}`, building[key])
 		end
 		local band = if type(building.wall) == "table" then building.wall.band else nil
@@ -286,13 +344,69 @@ function Schema.check(raw: any): { string }
 				fail(`{roomPath}.rect`, "rooms and corridors must be at least 4 studs wide")
 			end
 			look(`{roomPath}.light`, room.light)
+			if room.needs ~= nil then
+				local words = type(room.needs) == "table"
+				for _, need in if words then room.needs else {} do
+					words = words and type(need) == "string"
+				end
+				if not words then
+					fail(
+						`{roomPath}.needs`,
+						'must be a list of piece types, e.g. ["stairs", "hospital_bed x4", "ceiling_hole"]'
+					)
+				end
+			end
 			local count = type(room.light) == "table" and room.light.count
 			if count and (type(count) ~= "number" or count % 1 ~= 0 or count < 1 or count > 20) then
 				fail(`{roomPath}.light.count`, "a whole number from 1 to 20")
 			end
 		end)
-		if building.roof ~= nil then
-			if Palette.atap[building.roof] == nil then
+		local upper = building.upper
+		if upper ~= nil then
+			if type(upper) ~= "table" then
+				fail(`{path}.upper`, "must be { floors, bays?, front?, sign?, symbol?, lit?, vines?, color? }")
+				upper = nil
+			else
+				look(`{path}.upper`, { color = upper.color })
+				local n = upper.floors
+				if type(n) ~= "number" or n % 1 ~= 0 or n < 1 or n > 8 then
+					fail(`{path}.upper.floors`, "a whole number from 1 to 8")
+				end
+				if
+					upper.bays ~= nil
+					and (type(upper.bays) ~= "number" or upper.bays % 1 ~= 0 or upper.bays < 1 or upper.bays > 10)
+				then
+					fail(`{path}.upper.bays`, "a whole number from 1 to 10")
+				end
+				if upper.floorHeight ~= nil then
+					positive(`{path}.upper.floorHeight`, upper.floorHeight, 7)
+				end
+				if upper.front ~= nil then
+					side(`{path}.upper.front`, upper.front)
+				end
+				if upper.sign ~= nil then
+					words(`{path}.upper.sign`, { text = upper.sign })
+				end
+				if upper.vines ~= nil and (type(upper.vines) ~= "number" or upper.vines < 0 or upper.vines > 1) then
+					fail(`{path}.upper.vines`, "0 to 1")
+				end
+				list(`{path}.upper.lit`, upper.lit, function(litPath, spot)
+					numbers(litPath, spot, 2)
+				end)
+				if building.roof ~= nil then
+					fail(`{path}.upper`, "a building has either upper floors or a gable roof, not both")
+				end
+			end
+		end
+		if type(building.ceiling) == "table" then
+			list(`{path}.ceiling.holes`, building.ceiling.holes, function(holePath, hole)
+				if rect(holePath, hole) and (hole[3] - hole[1] < 1.5 or hole[4] - hole[2] < 1.5) then
+					fail(holePath, "a hole must be at least 1.5 studs wide")
+				end
+			end)
+		end
+		if building.roof ~= nil or upper ~= nil then
+			if building.roof ~= nil and Palette.atap[building.roof] == nil then
 				fail(`{path}.roof`, '"genteng" or "seng"')
 			elseif #errors == 0 then
 				local t = building.thickness or 1
@@ -307,7 +421,7 @@ function Schema.check(raw: any): { string }
 				if math.abs(Rects.area(Rects.combine(outer, {})) - (x1 - x0) * (z1 - z0)) > 0.01 then
 					fail(
 						`{path}.roof`,
-						"a gable roof needs rooms that together fill a rectangle; fill the notch or split the building"
+						"a gable roof or upper floors need rooms that together fill a rectangle; fill the notch or split the building"
 					)
 				end
 			end
@@ -358,6 +472,20 @@ function Schema.check(raw: any): { string }
 		if part.shape ~= nil and not SHAPES[part.shape] then
 			fail(`{path}.shape`, "Block, Wedge, CornerWedge, Cylinder or Ball")
 		end
+		if part.from ~= nil or part.to ~= nil then
+			-- Balok, kabel, atau dahan dari satu titik ke titik lain; miringnya dihitung mesin.
+			if numbers(`{path}.from`, part.from, 3) and numbers(`{path}.to`, part.to, 3) then
+				local a, b = part.from, part.to
+				if math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) + math.abs(a[3] - b[3]) < 0.1 then
+					fail(`{path}.to`, "must be at least 0.1 studs away from `from`")
+				end
+			end
+			if part.thickness ~= nil then
+				positive(`{path}.thickness`, part.thickness, 0.05)
+			end
+			look(path, part)
+			return
+		end
 		numbers(`{path}.position`, part.position, 3)
 		if numbers(`{path}.size`, part.size, 3) then
 			for i = 1, 3 do
@@ -370,6 +498,32 @@ function Schema.check(raw: any): { string }
 			numbers(`{path}.rotation`, part.rotation, 3)
 		end
 		look(path, part)
+		words(path, part)
+		if part.textFace ~= nil and not FACES[part.textFace] then
+			fail(`{path}.textFace`, "Front, Back, Left, Right, Top or Bottom")
+		end
+		if part.on ~= nil and type(part.on) ~= "boolean" then
+			fail(`{path}.on`, "must be true or false")
+		end
+		local light = part.light
+		if light ~= nil then
+			if type(light) ~= "table" then
+				fail(`{path}.light`, "must be { color?, range?, brightness?, type?, angle?, face?, flicker?, shadow? }")
+			else
+				look(`{path}.light`, { color = light.color })
+				for _, key in { "range", "brightness", "angle" } do
+					if light[key] ~= nil then
+						positive(`{path}.light.{key}`, light[key], 0)
+					end
+				end
+				if light.type ~= nil and light.type ~= "point" and light.type ~= "spot" then
+					fail(`{path}.light.type`, '"point" or "spot"')
+				end
+				if light.face ~= nil and not FACES[light.face] then
+					fail(`{path}.light.face`, "Front, Back, Left, Right, Top or Bottom")
+				end
+			end
+		end
 	end)
 	return errors
 end

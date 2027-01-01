@@ -247,6 +247,7 @@ def export(item, folder, kit):
 
 
 def photo(item, report, folder):
+    """Empat sudut dalam satu gambar: serong, depan, dekat, belakang. Yang jelek dari satu sudut sering tidak tampak dari sudut lain."""
     scene = bpy.context.scene
     low, high = Vector(report["low"]), Vector(report["high"])
     middle = (low + high) / 2
@@ -254,8 +255,6 @@ def photo(item, report, folder):
     radius = (high - low).length
     camera = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
     camera.data.lens = 60
-    camera.location = middle + Vector((0.62, 1.0, 0.48)).normalized() * radius * 2.1
-    camera.rotation_euler = (middle - camera.location).to_track_quat("-Z", "Y").to_euler()
     for name, way, power, size in (("Utama", (1.2, 0.9, 1.4), 60, 1.2), ("Isi", (-1.4, 0.6, 0.6), 14, 3), ("Tepi", (-0.5, -1.4, 1.2), 45, 1)):
         light = bpy.data.objects.new(name, bpy.data.lights.new(name, "AREA"))
         light.data.energy, light.data.size = power * radius ** 2, size * radius / 2
@@ -272,8 +271,36 @@ def photo(item, report, folder):
     scene.cycles.samples, scene.cycles.use_denoising = 40, True
     scene.render.resolution_x = scene.render.resolution_y = 640
     scene.view_settings.view_transform = "Standard"
-    scene.render.filepath = str(folder / "preview.png")
-    bpy.ops.render.render(write_still=True)
+    scene.render.image_settings.file_format = "PNG"
+    tall = high.y - low.y
+    # Benda tinggi (makhluk, lampu) didekati di kepalanya, benda lain di tengah mukanya.
+    slim = tall > 1.8 * max(high.x - low.x, high.z - low.z)
+    front = -low.z  # muka benda menghadap -Z Roblox, yaitu +Y di sini
+    near = Vector((middle.x, front * 0.5 + middle.y * 0.5, high.y - tall * 0.13)) if slim else Vector((middle.x, middle.y, middle.z))
+    close = max(0.5, tall * 0.42) if slim else radius * 1.15
+    views = (
+        (middle, Vector((0.62, 1.0, 0.48)), radius * 2.1),
+        (middle, Vector((0.0, 1.0, 0.06)), radius * 2.1),
+        (near, Vector((-0.28, 1.0, 0.05)), close * 1.7),
+        (middle, Vector((-0.7, -1.0, 0.3)), radius * 2.1),
+    )
+    sheet = np.zeros((1280, 1280, 4), "f4")
+    for i, (aim, way, far) in enumerate(views):
+        camera.location = aim + way.normalized() * far
+        camera.rotation_euler = (aim - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(folder / "sudut.png")
+        bpy.ops.render.render(write_still=True)
+        image = bpy.data.images.load(scene.render.filepath, check_existing=False)
+        pixels = np.empty(len(image.pixels), "f4")
+        image.pixels.foreach_get(pixels)
+        bpy.data.images.remove(image)
+        row, column = 1 - i // 2, i % 2
+        sheet[row * 640 : row * 640 + 640, column * 640 : column * 640 + 640] = pixels.reshape(640, 640, 4)
+    (folder / "sudut.png").unlink()
+    image = bpy.data.images.new("Lembar", 1280, 1280)
+    image.pixels.foreach_set(sheet.ravel())
+    image.filepath_raw, image.file_format = str(folder / "preview.png"), "PNG"
+    image.save()
 
 
 def main():

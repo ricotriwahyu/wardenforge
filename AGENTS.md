@@ -1,6 +1,6 @@
 # WardenForge: panduan untuk agen AI
 
-Alat untuk membuat game Roblox dari prompt: server MCP `roblox-mcp`, plugin Studio, dan 41 panduan (skill). Game disimpan sebagai berkas di
+Alat untuk membuat game Roblox dari prompt: server MCP `roblox-mcp`, plugin Studio, dan 44 panduan (skill). Game disimpan sebagai berkas di
 `projects/<nama>`, disinkronkan ke Studio dengan Rojo, dan diaudit SEBELUM masuk Studio. Balas dalam bahasa yang dipakai
 pemiliknya, singkat, tanpa istilah yang tidak dijelaskan. Panduan manusianya `MULAI-DI-SINI.md`.
 

@@ -1,6 +1,6 @@
 {
   "name": "roblox-mcp",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "MCP server for building Roblox games: Rojo sync, audited maps, asset import, live Studio fixes, and quality gates.",

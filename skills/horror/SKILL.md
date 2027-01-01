@@ -32,6 +32,7 @@ Naikkan tekanan dengan menambah pertimbangan, bukan kecepatan musuh.
 - Sediakan takarir untuk suara yang menentukan permainan.
 
 ## Cahaya
+- Bangun terang dulu, lalu gelapkan sambil melihat foto (`map_photo`); berhenti sebelum bentuk ruangnya hilang.
 - Gelap berarti kontras, bukan hitam rata. Pemain harus selalu melihat bentuk ruang dan ke mana ia bisa pergi.
 - Satu warna hangat untuk aman, satu dingin untuk asing. Konsisten.
 - Di `default.project.json`, `Lighting` harus memuat `"Technology": "Future"` dan `"PrioritizeLightingQuality": true`.

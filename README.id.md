@@ -6,7 +6,7 @@
 
 **Bikin game Roblox lewat obrolan, dan yang cacat ditolak sebelum masuk Studio.**
 
-WardenForge berisi server MCP, plugin Studio, dan 41 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
+WardenForge berisi server MCP, plugin Studio, dan 44 panduan kerja untuk AI. Game disimpan sebagai berkas, disinkronkan ke Studio dengan Rojo,
 dan **diperiksa sebelum masuk Studio**: z-fighting, celah, part melayang, ruangan buntu, tulisan keluar papan,
 skrip jahat di model gratis, tipe, dan tes.
 

@@ -12,6 +12,8 @@ export interface MapResult {
   errors: string[];
   findings: Finding[];
   problems: string[];
+  /** The map is valid, but these make it look empty, flat or unfinished. */
+  advice: string[];
   parts: number;
   reachable: number;
   written: boolean;
@@ -64,6 +66,7 @@ export function mapResult(raw: Record<string, unknown>): MapResult {
     errors: list(raw.errors),
     findings: list(raw.findings),
     problems: list(raw.problems),
+    advice: list(raw.advice),
     parts: Number(raw.parts ?? 0),
     reachable: Number(raw.reachable ?? 0),
     written: raw.written === true,

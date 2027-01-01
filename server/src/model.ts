@@ -87,6 +87,13 @@ export async function readReport(project: Project, name: string): Promise<ModelR
   return JSON.parse(text);
 }
 
+/** Bounds of every built model, for the pieces "model", "wall_model" and "small_model" of a layout. */
+export async function modelSizes(project: Project): Promise<Record<string, { low: number[]; high: number[] }>> {
+  const names = await listModels(project);
+  const reports = await Promise.all(names.map((n) => readReport(project, n).catch(() => undefined)));
+  return Object.fromEntries(names.flatMap((n, i) => (reports[i] ? [[n, { low: reports[i]!.low, high: reports[i]!.high }]] : [])));
+}
+
 /** A StringValue holds at most 200,000 characters. */
 const PIECE = 190_000;
 

@@ -4,7 +4,7 @@ description: membandingkan dua versi game dengan titik kamera dan ukuran yang sa
 ---
 # compare-versions
 
-Untuk menjawab "lebih bagus pakai skill atau tidak?" dengan bukti.
+Untuk menjawab "lebih bagus pakai skill atau tidak?" dengan bukti. Contoh: `projects/kursi-turun-a` dan `projects/kursi-turun-b`.
 
 1. Bekukan promptnya. Dua versi menjawab permintaan yang sama kata demi kata.
 2. Tentukan titik kamera SEBELUM melihat hasilnya, dan pakai untuk keduanya: jam, FOV, dan resolusi sama.

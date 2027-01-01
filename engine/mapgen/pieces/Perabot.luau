@@ -7,6 +7,7 @@
 local Atap = require("./Atap")
 local Builder = require("../Builder")
 local Palette = require("../Palette")
+local Tulisan = require("../Tulisan")
 
 type Builder = Builder.Builder
 type Spec = { [string]: any }
@@ -76,10 +77,20 @@ function Perabot.meja(b, _spec, _random)
 	b:box("GagangLaci", 1.35, 2.1, 0.9, 1.75, 2.2, 1, RANGKA)
 end
 
+-- Muka papan dengan tulisannya, kalau layout memberinya.
+local function papan(spec: Spec, width: number, height: number): Builder.Style
+	if spec.text == nil then
+		return PAPAN
+	end
+	return Palette.style(PAPAN.color, PAPAN.material, {
+		children = Tulisan.onBox(spec.text, vector.create(width, height, 0.2), spec.textColor, "Front"),
+	})
+end
+
 function Perabot.papanTulis(b, spec, _random)
 	local half = (spec.width or 10) / 2
 	local kayu = Palette.kayuTua
-	b:box("Papan", -half, 3, -0.2, half, 7.2, 0, PAPAN)
+	b:box("Papan", -half, 3, -0.2, half, 7.2, 0, papan(spec, half * 2, 4.2))
 	for _, x in { -half - 0.3, half } do
 		b:box("TiangPapan", x, 0, -0.3, x + 0.3, 7.4, 0, kayu)
 	end
@@ -137,7 +148,7 @@ function Perabot.papanPengumuman(b, spec, _random)
 	for _, x in { -half - 0.4, half } do
 		b:box("TiangPapan", x, -1, -0.2, x + 0.4, 7.6, 0.2, Palette.kayuTua)
 	end
-	b:box("Papan", -half, 2.6, -0.12, half, 7, 0.12, PAPAN)
+	b:box("Papan", -half, 2.6, -0.12, half, 7, 0.12, papan(spec, half * 2, 4.4))
 	Atap.build(b, {
 		halfWidth = half + 0.4,
 		overhang = 0.4,

@@ -50,6 +50,10 @@ Jari-jari navigasi (`AgentRadius`, bawaan modul ini 1) harus lebih kecil dari se
 mejanya berjarak 2,3 stud tidak pernah ia capai, dan pemain di sana aman selamanya tanpa ada yang melapor. Hitung jalur dari
 titik patroli ke semua tempat sembunyi sebelum rilis.
 
+Penyebab lain: `Humanoid:MoveTo` berhenti sendiri setelah 8 detik, jadi pecah jalannya jadi titik pendek. `Path.Blocked` juga menyala untuk
+titik yang sudah lewat; hitung ulang hanya kalau titik itu masih di depan. Celah lebih rendah dari `AgentHeight` dianggap buntu.
+Pintu `PassThrough` membuat jalur menembus pintu, tetapi pintunya tetap harus dibuka.
+
 ## Checklist uji
 - [ ] Satu lorong, satu monster, sebelum map penuh.
 - [ ] Diam di titik hidup 60 detik: tidak mati.

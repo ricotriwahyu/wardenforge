@@ -5,6 +5,7 @@ description: dari satu prompt sampai game yang bisa dimainkan, urutan kerja leng
 # Dari prompt ke game
 
 Jangan mulai dengan menaruh part atau menulis skrip. Kerjakan berurutan; tiap tahap punya bukti selesai.
+Sebelum tiap tahap tulis syarat lulusnya. Sesudahnya buktikan dengan alat, bukan ingatan; belum lulus berarti belum pindah tahap.
 
 ## 1. Rumuskan
 Tulis `DESAIN.md` di proyek, maksimal satu halaman:
@@ -23,7 +24,7 @@ Selesai kalau `project_check` lolos sebelum ada perubahan apa pun.
 
 ## 3. Map
 Ikuti `build-map`. Bangun yang terkecil yang bisa memuat aturan inti, bukan yang terbesar.
-Selesai kalau `map_build` valid DAN `map_preview` sudah dilihat dan masuk akal.
+Selesai kalau `map_build` menjawab `ready: true` dan semua foto `map_photo` sudah dilihat.
 
 ## 4. Aturan main dulu, Roblox belakangan
 Ikuti `write-code`. Tulis logika sebagai modul murni dengan tes, termasuk simulasi satu ronde penuh:
@@ -49,7 +50,7 @@ Jangan menulis ulang yang sudah ada. `kit_add` menyalin modul yang sudah dites k
 | uji otomatis | `playtest-debug` |
 | video promosi | `cinematic-trailer` |
 
-Panduan tanpa kode, masing-masing menunjuk ke cuplikan kode di `projects/kursi-turun-lengkap` (bukan game utuh; baca `BACA-DULU.md` di sana):
+Panduan tanpa kode, masing-masing menunjuk ke contoh yang jalan di `projects/kursi-turun-lengkap`:
 
 | Tahap | Panduan |
 | --- | --- |
@@ -60,7 +61,8 @@ Panduan tanpa kode, masing-masing menunjuk ke cuplikan kode di `projects/kursi-t
 | lucu | `easter-eggs`, `idle-ending` |
 | bukti | `playtest-bot`, `studio-capture`, `compare-versions` |
 | promosi | `trailer-fx`, `voice-dubbing`, `blender-film` |
-| mengunggah ke Roblox | `safe-upload` |
+| data dan curang | `save-data`, `security` |
+| mengunggah ke Roblox | `safe-upload`, `publish-check` |
 
 Uji di satu lorong dengan satu monster dulu. Baru setelah itu ke seluruh map.
 

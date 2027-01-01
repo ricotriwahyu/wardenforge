@@ -4,7 +4,8 @@ description: map yang padat, tua, dan terbengkalai tanpa benda melayang, menembu
 ---
 # set-dressing
 
-Sesudah `build-map` valid. Contoh jalan: `projects/kursi-turun-lengkap/tools/usang.mjs` dan `src/client/RupaBenda.luau`.
+Sesudah `build-map` valid, kerjakan `advice` dari `map_build` lapis demi lapis. Potongan yang siap dipakai: `peeling`, `vines`, `debris`,
+`papers`, `fallen_panels`, `lumber`, `hose`, `planks`, `curtain`, `bush`, `rocks`, `puddle`, `tree` (`dead: true`). Contoh jalan: `projects/kursi-turun-lengkap/tools/usang.mjs` dan `src/client/RupaBenda.luau`.
 
 ## Lapisan, dari besar ke kecil
 1. **Siluet luar**: bukit, rumah kosong, tiang listrik, pohon mati, kebun jagung. Tidak ada arah yang berakhir di kekosongan.
@@ -22,7 +23,7 @@ Sesudah `build-map` valid. Contoh jalan: `projects/kursi-turun-lengkap/tools/usa
 - Pakai model Blender untuk yang dilihat dekat, tekstur 256 untuk yang kecil. Satu model yang diputar dan diskala acak, bukan sepuluh model.
 
 ## Checklist uji
-- [ ] `map_build` tanpa temuan dan `studio_audit` bersih sesudah didandani.
+- [ ] `map_build` menjawab `ready: true`, tiap foto `map_photo` sudah dilihat, dan `studio_audit` bersih sesudah didandani.
 - [ ] Sinar dari tiap sudut noda: semuanya kena permukaan yang sama.
 - [ ] Jalan kaki satu putaran penuh: tidak tersangkut.
 - [ ] Monster mencapai semua titik patroli dan semua tempat sembunyi.

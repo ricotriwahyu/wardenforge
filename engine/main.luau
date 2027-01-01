@@ -14,10 +14,12 @@ local Fix = require("./geometry/Fix")
 local FromInstances = require("./geometry/FromInstances")
 local MapAudit = require("./mapgen/MapAudit")
 local Materials = require("./mapgen/Materials")
+local Nasihat = require("./mapgen/Nasihat")
 local Pieces = require("./mapgen/Pieces")
 local Relax = require("./mapgen/Relax")
 local Scan = require("./lib/Scan")
 local Schema = require("./mapgen/Schema")
+local Sudut = require("./mapgen/Sudut")
 
 local commands: { [string]: (request: any) -> any } = {}
 
@@ -27,6 +29,24 @@ local function findingsOut(findings: { any }): { any }
 		table.insert(out, { kind = f.kind, message = f.message, hint = (MapAudit.HINT :: any)[f.kind] })
 	end
 	return out
+end
+
+-- Ukuran model Blender ada di report.json masing-masing; server mengirimnya sebagai { nama = { low, high } }.
+local function measure(layout: any, models: any)
+	if type(layout) ~= "table" or type(layout.pieces) ~= "table" then
+		return
+	end
+	for _, piece in layout.pieces do
+		if type(piece) == "table" and type(piece.type) == "string" and string.match(piece.type, "model$") then
+			local size = models and models[piece.model]
+			piece.low, piece.high = size and size.low, size and size.high
+			if size then
+				local scale = if type(piece.scale) == "number" then piece.scale else 1
+				piece.width = math.max(0.4, (size.high[1] - size.low[1]) * scale)
+				piece.height = math.max(0.4, (size.high[2] - size.low[2]) * scale)
+			end
+		end
+	end
 end
 
 local function compile(request: any): any
@@ -40,6 +60,7 @@ local function compile(request: any): any
 		end
 		layout = decoded
 	end
+	measure(layout, request.models)
 	local errors = Schema.check(layout)
 	if #errors > 0 then
 		return { valid = false, errors = errors }
@@ -52,6 +73,7 @@ local function compile(request: any): any
 		builder = builder,
 		findings = findingsOut(report.findings),
 		problems = report.problems,
+		advice = Nasihat.run(layout, builder),
 		parts = report.parts,
 		reachable = report.reachable,
 	}
@@ -70,6 +92,20 @@ commands["map.build"] = function(request)
 		end
 	end
 	return result
+end
+
+-- Titik kamera untuk map_photo, dan part-nya untuk map yang belum pernah ditulis.
+commands["map.views"] = function(request)
+	local layout = serde.decode("json", fs.readFile(request.path))
+	measure(layout, request.models)
+	local errors = Schema.check(layout)
+	if #errors > 0 then
+		return { errors = errors }
+	end
+	local builder = Build.run(layout)
+	Relax.run(builder)
+	fs.writeFile(request.output, serde.encode("json", Emit.tree(builder)))
+	return { views = Sudut.run(layout, builder), mood = layout.mood }
 end
 
 -- Titik-titik padatan dari atas, untuk digambar server.
@@ -104,7 +140,8 @@ end
 commands["map.schema"] = function()
 	local pieces = {}
 	for name, entry in Pieces do
-		pieces[name] = { about = entry.about, params = entry.params, needsId = entry.needsId == true }
+		pieces[name] =
+			{ about = entry.about, params = entry.params, needsId = entry.needsId == true, mount = entry.mount }
 	end
 	return { pieces = pieces, materials = Materials.names }
 end

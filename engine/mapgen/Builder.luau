@@ -38,7 +38,15 @@ local Builder = {}
 Builder.__index = Builder
 
 export type Builder = typeof(setmetatable(
-	{} :: { pieces: { Piece }, groups: { [string]: Group }, targets: { Target }, frame: Frame, group: string },
+	{} :: {
+		pieces: { Piece },
+		groups: { [string]: Group },
+		targets: { Target },
+		problems: { string },
+		placed: { [string]: { at: { number }, yaw: number } },
+		frame: Frame,
+		group: string,
+	},
 	Builder
 ))
 
@@ -76,7 +84,10 @@ local function rotation(rx: number, ry: number, rz: number): (vector, vector, ve
 end
 
 function Builder.new(): Builder
-	return setmetatable({ pieces = {}, groups = {}, targets = {}, frame = WORLD, group = "" }, Builder)
+	return setmetatable(
+		{ pieces = {}, groups = {}, targets = {}, problems = {}, placed = {}, frame = WORLD, group = "" },
+		Builder
+	)
 end
 
 -- Jalankan `body` dalam kerangka & kelompok lain, lalu kembali. `y` mengangkat lantainya.
@@ -92,6 +103,20 @@ function Builder.within(self: Builder, group: string, x: number, z: number, yaw:
 	self.group = if previous == "" then group else `{previous}/{group}`
 	body()
 	self.frame, self.group = frame, previous
+end
+
+-- Rebahkan atau miringkan sekumpulan part tanpa mengganti kelompoknya (kursi terguling, buku miring).
+function Builder.pose(self: Builder, offset: vector, angles: vector, body: () -> ())
+	local frame = self.frame
+	local r, u, b = rotation(angles.x, angles.y, angles.z)
+	self.frame = {
+		origin = frame.origin + apply(frame, offset),
+		right = apply(frame, r),
+		up = apply(frame, u),
+		back = apply(frame, b),
+	}
+	body()
+	self.frame = frame
 end
 
 function Builder.toWorld(self: Builder, v: vector): vector

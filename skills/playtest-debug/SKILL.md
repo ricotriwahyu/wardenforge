@@ -39,6 +39,11 @@ Ulangi dulu sampai pasti. Tulis dugaan yang bisa dibantah, lalu ukur satu hal ya
 (`detik, keadaan, jarak`) lebih berguna daripada sepuluh `print`. Perbaiki di sebab, lalu tambahkan tes yang gagal tanpa
 perbaikan itu.
 
+- Hanya rusak di server asli: jangan mulai dari Studio. Ambil bukti dari Developer Console server itu dulu.
+- Tes lolos, game rusak: tes biasanya melewatkan pengirim di klien. Jalankan tiap aksi sekali lewat klien sungguhan.
+- Rusak di pemakaian kedua: pakai tiap benda 5 kali atau lebih, termasuk sesudah hidup lagi dan sesudah ganti benda.
+- Tombol Pause Studio tidak menghentikan skrip dan `Heartbeat`; pakai breakpoint.
+
 ## Checklist uji
 - [ ] Sengaja jepit monster di antara dua meja: laporan menyebut macet.
 - [ ] Hapus kunci dari map: laporan menyebut tujuan tak terjangkau.

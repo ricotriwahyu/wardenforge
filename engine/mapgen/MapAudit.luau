@@ -13,6 +13,7 @@
 local Audit = require("../geometry/Audit")
 local Build = require("./Build")
 local Builder = require("./Builder")
+local Pieces = require("./Pieces")
 local Schema = require("./Schema")
 local Solid = require("../geometry/Solid")
 
@@ -31,9 +32,21 @@ local ROAD_TOP = 0.12
 local ON_ROAD = 0.3 -- anak tangga boleh bertemu tepi jalan
 local PIERCE = 0.25 -- kurang dari ini dianggap sambungan, bukan tembus
 local DOOR_DEPTH = 1.6 -- ruang kosong di tiap sisi pintu
-local READ = { 3, 6 } -- jarak pembaca dari papan
-local READABLE: { [string]: boolean } = { notice_board = true, blackboard = true }
-local GROWS: { [string]: boolean } = { grass = true, bamboo = true } -- wajar tumbuh menembus benda
+local READ = { 2, 9 } -- jarak pembaca dari papan
+local READABLE: { [string]: boolean } = { notice_board = true, blackboard = true, poster = true, sign = true }
+local GROWS: { [string]: boolean } = {
+	grass = true,
+	bamboo = true,
+	vines = true,
+	bush = true,
+	undergrowth = true,
+	tree = true,
+	fallen_panels = true,
+	lumber = true,
+	hose = true,
+	debris = true,
+	papers = true,
+} -- wajar tumbuh menembus benda
 local MAX_CELLS = 1000 * 1000
 
 local MapAudit = {}
@@ -115,7 +128,14 @@ end
 local function onRoads(layout: Schema.Layout, builder: Builder.Builder, solids: { Solid.Solid }): { string }
 	local allowed: { [string]: boolean } = {}
 	for i, spec in Build.expand(layout.pieces or {}) do
-		if spec.onRoad then
+		local entry = Pieces[spec.type]
+		if
+			spec.onRoad
+			or spec.type == "door"
+			or spec.type == "puddle"
+			or entry.mount == "small"
+			or entry.mount == "wall"
+		then
 			allowed[spec.id or `{spec.type}{i}`] = true
 		end
 	end
@@ -201,7 +221,11 @@ local function overlaps(layout: Schema.Layout, builder: Builder.Builder, solids:
 		if string.match(a.group, "^Lahan") or string.match(b.group, "^Lahan") then
 			continue
 		end
-		if a.record.transparency >= 1 or b.record.transparency >= 1 then
+		-- Kotak tak terlihat tidak dihitung, kecuali kotak model Blender: itu benda sungguhan.
+		local function hidden(piece: any): boolean
+			return piece.record.transparency >= 1 and piece.record.name ~= "ModelBlender"
+		end
+		if hidden(a) or hidden(b) then
 			continue
 		end
 		-- Dari benda bebas disebut nama part-nya, dari potongan nama Model-nya.
@@ -209,6 +233,11 @@ local function overlaps(layout: Schema.Layout, builder: Builder.Builder, solids:
 		local nameB = if specB then pieceB :: string else b.record.name
 		if not specA then
 			nameA, nameB = nameB, nameA
+		end
+		-- Kabel lampu gantung boleh melewati balok plafon.
+		local lead = if specA then specA else specB
+		if nameB == "BalokPlafon" and Pieces[lead.type].mount == "ceiling" then
+			continue
 		end
 		local label = `{nameA}|{nameB}`
 		if not said[label] and Solid.touches(pair[1], pair[2], -PIERCE) then
@@ -255,7 +284,12 @@ local function doorways(layout: Schema.Layout, builder: Builder.Builder, solids:
 			}, 0)
 			for i, solid in solids do
 				local piece = builder.pieces[i]
-				if solid.record.canCollide and Solid.touches(gap, solid, -0.05) then
+				-- Papan yang sengaja memalang pintu; kalau menutup jalan, "reach" yang bicara.
+				if
+					piece.record.name ~= "PapanPalang"
+					and solid.record.canCollide
+					and Solid.touches(gap, solid, -0.05)
+				then
 					table.insert(
 						out,
 						string.format(
@@ -287,14 +321,18 @@ local function unreadable(
 		if not READABLE[spec.type] then
 			continue
 		end
-		local yaw = math.rad(Schema.yaw(spec))
+		local placed = builder.placed[name]
+		if not placed then
+			continue -- sudah dilaporkan sebagai masalah tembok
+		end
+		local at, yaw = placed.at, math.rad(placed.yaw)
 		local cos, sin = math.cos(yaw), math.sin(yaw)
 		local near = READ[1]
 		-- Pandangan dari mata pembaca ke papan tidak boleh lewat tembok.
 		local view = Solid.fromRecord({
 			name = "pandangan",
 			shape = "Block",
-			position = vector.create(spec.at[1] - sin * (near / 2 + 0.2), 4.5, spec.at[2] - cos * (near / 2 + 0.2)),
+			position = vector.create(at[1] - sin * (near / 2 + 0.2), 4.5, at[2] - cos * (near / 2 + 0.2)),
 			right = vector.create(cos, 0, -sin),
 			up = vector.create(0, 1, 0),
 			back = vector.create(sin, 0, cos),
@@ -310,7 +348,7 @@ local function unreadable(
 			end
 		end
 		for ahead = near, READ[2] do
-			local x, z = spec.at[1] - sin * ahead, spec.at[2] - cos * ahead
+			local x, z = at[1] - sin * ahead, at[2] - cos * ahead
 			ok = ok or (not walled and seen[key(math.round(x), math.round(z))] == true)
 		end
 		if not ok then
@@ -340,10 +378,33 @@ function MapAudit.run(layout: Schema.Layout, builder: Builder.Builder): Report
 			table.insert(groundIndex, i)
 		end
 	end
-	local findings = Audit.run(records, { ground = groundIndex, checkFloating = true })
+	-- Celah tipis antara dua benda yang berbeda (buku di dekat mesin tik) tidak terlihat dan bukan salah susun;
+	-- celah di dalam satu benda, antar tembok, dan antar part bebas tetap dilaporkan.
+	local specs = pieceNames(layout)
+	local findings: { Audit.Finding } = {}
+	for _, finding in Audit.run(records, { ground = groundIndex, checkFloating = true }) do
+		local a, b = builder.pieces[finding.a], if finding.b then builder.pieces[finding.b] else nil
+		local loose = b ~= nil
+			and finding.kind == "celah"
+			and a.group ~= b.group
+			and (specs[owner(a.group) or ""] ~= nil or specs[owner(b.group) or ""] ~= nil)
+		-- Puing dan daun yang berserakan memang nyaris bersentuhan; sulur sewarna boleh berimpit.
+		local leafA, leafB = a.record.name == "Sulur", b ~= nil and b.record.name == "Sulur"
+		local leaves = (leafA and leafB) or ((leafA or leafB) and finding.kind == "celah")
+		local scattered = b ~= nil
+			and finding.kind == "celah"
+			and a.group == b.group
+			and specs[owner(a.group) or ""] ~= nil
+			and not a.record.canCollide
+			and not b.record.canCollide
+		if not loose and not scattered and not leaves then
+			table.insert(findings, finding)
+		end
+	end
 
 	local solids = Solid.fromRecords(records)
-	local problems = onRoads(layout, builder, solids)
+	local problems = table.clone(builder.problems)
+	table.move(onRoads(layout, builder, solids), 1, #records, #problems + 1, problems)
 	table.move(overlaps(layout, builder, solids), 1, #records, #problems + 1, problems)
 	table.move(doorways(layout, builder, solids), 1, #records, #problems + 1, problems)
 	local fence = if layout.perimeter then layout.perimeter.rect else nil

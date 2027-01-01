@@ -35,7 +35,8 @@ test("the layout example in the guide builds without findings", async () => {
   const text = (await loadGuides()).find((g) => g.name === "build-map")!.text;
   const layout = JSON.parse(/```json\n([\s\S]*?)```/.exec(text)![1]!);
   const result = mapResult(await engine("map.build", { layout }));
-  assert.deepEqual({ ...result, parts: 0, reachable: 0 }, { valid: true, errors: [], findings: [], problems: [], parts: 0, reachable: 0, written: false });
+  assert.ok(result.advice.every((a) => /^(empty|bare|facade|horizon|small|clean|missing|stretch|silent|yard):/.test(a)), result.advice.join("\n"));
+  assert.deepEqual({ ...result, parts: 0, reachable: 0, advice: [] }, { valid: true, errors: [], findings: [], problems: [], advice: [], parts: 0, reachable: 0, written: false });
 });
 
 test("paths cannot leave the project", () => {

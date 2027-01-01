@@ -6,7 +6,7 @@
 
 **Build Roblox games by talking to an AI, and catch the broken parts before they reach Studio.**
 
-WardenForge is an MCP server, a Roblox Studio plugin, and 41 step-by-step skills for AI assistants such as Claude Code. Your game lives as
+WardenForge is an MCP server, a Roblox Studio plugin, and 44 step-by-step skills for AI assistants such as Claude Code. Your game lives as
 files, syncs to Studio through Rojo, and passes a quality gate first: z-fighting, gaps, floating parts, sealed rooms, text
 that spills off a sign, suspicious scripts in free models, types, and tests.
 
@@ -20,7 +20,7 @@ one to build cleanly and to reject flawed results.
 | | |
 |---|---|
 | **25 tools** | create projects, build and audit maps, import and clean assets, sync, fix parts live in Studio, measure text, report quality |
-| **41 skills** | working guides from first idea to trailer, many with tested code you can copy in |
+| **44 skills** | working guides from first idea to trailer, many with tested code you can copy in |
 | **4 template folders** | `kosong` (empty, any genre), `horor` (a full sample game), `lorong` (one corridor with every horror system), `_common` (shared settings) |
 | **Blender pipeline** | models written as Python, textures baked, previewed in Studio without uploading |
 | **Safety rules** | nothing is uploaded to Roblox unless the owner has seen and approved each asset |

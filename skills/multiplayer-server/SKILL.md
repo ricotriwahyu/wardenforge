@@ -33,6 +33,10 @@ Tambahan pilihan di aturan `Peserta`: `sekarat` (detik; `peserta:tarik` pertama 
   tanpa pesan apa pun, dan tidak ketahuan dari tes yang memakai id 1 dan 2.
 - Muncul bersama di halaman: berjejer ke samping. Berbaris ke belakang membuat punggung teman menutup layar.
 
+- Urutan `RemoteEvent` terjaga, tetapi tidak terhadap atribut, properti, atau `RemoteFunction`. Kirim data yang berhubungan dalam satu remote.
+- Tabel berkunci campuran rusak di jalan, dan `nil` di tengah memotongnya. Kirim larik rapat atau kamus berkunci teks.
+- `UnreliableRemoteEvent` membuang pesan di atas 1000 byte dan tidak berurutan.
+
 ## Menguji berdua tanpa orang kedua
 Dari plugin atau konsol di Edit: `StudioTestService:ExecuteMultiplayerTestAsync(2, "uji")` di dalam `task.spawn`. Satu server
 dan dua klien terbuka, dan ketiganya muncul di `list_roblox_studios`: tombol, kode, dan tangkapan layar bekerja di tiap klien.
