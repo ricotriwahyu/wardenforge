@@ -415,3 +415,7 @@ npm test                                   # server lewat protokol MCP sungguhan
 npm run test:live                          # butuh Studio dengan place sekali pakai
 node server/dev/call.mjs map_schema         # panggil satu alat langsung dari terminal
 ```
+
+## Lisensi
+
+[MIT](LICENSE). Skill `make-it-matter` memakai [lisensinya sendiri](skills/make-it-matter/LICENSE) dan lisensi panduan yang disadurnya, dicatat di [`SUMBER.md`](skills/make-it-matter/SUMBER.md).

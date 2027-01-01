@@ -404,3 +404,7 @@ npm test                                # server, through the real MCP protocol
 .tools\bin\lune run engine/tests/run    # geometry and map engine
 npm run test:live                       # needs Studio with a throwaway place open
 ```
+
+## License
+
+[MIT](LICENSE). The `make-it-matter` skill keeps its own [license](skills/make-it-matter/LICENSE) and the licenses of the guides it adapts, credited in [`SUMBER.md`](skills/make-it-matter/SUMBER.md).
